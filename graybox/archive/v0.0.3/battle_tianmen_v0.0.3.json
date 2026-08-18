@@ -1,0 +1,32 @@
+{
+ "version": "0.0.3",
+ "scenario": "tianmen-assault",
+ "seed": 7,
+ "orders": [
+  {
+   "t": 0,
+   "type": "SNAPSHOT"
+  }
+ ],
+ "duration": 3600,
+ "result": "STALEMATE",
+ "phases": [
+  {
+   "t": 0,
+   "phase": "DEPLOY"
+  },
+  {
+   "t": 0.5,
+   "phase": "CONTACT"
+  },
+  {
+   "t": 3.5,
+   "phase": "ENGAGED"
+  },
+  {
+   "t": 3600,
+   "phase": "RESOLVED"
+  }
+ ],
+ "finalHash": "3df93117b2666f20"
+}

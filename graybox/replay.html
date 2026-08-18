@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>ORBITAL COMMAND // BATTLE REPLAY</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070C14; --panel:rgba(10,18,32,.92); --line:#1E2E44; --line2:#2C4258;
+  --txt:#C8D8E8; --dim:#5E7186; --dimmer:#3A4A5E;
+  --cyan:#6FC3E0; --amber:#FFB454; --red:#FF5A44; --green:#7FE0B0;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%; overflow:hidden; background:var(--bg);
+  font-family:'IBM Plex Mono','Noto Sans SC',monospace; color:var(--txt); font-size:11px;}
+body{display:grid; grid-template-rows:38px 1fr 118px;}
+
+#topbar{display:flex; align-items:stretch; border-bottom:1px solid var(--line);
+  background:var(--panel); user-select:none;}
+.tb-cell{display:flex; align-items:center; gap:8px; padding:0 14px;
+  border-right:1px solid var(--line); white-space:nowrap;}
+.tb-cell.grow{flex:1; border-right:none;}
+.tb-label{color:var(--dim); font-size:9px; letter-spacing:.15em;}
+#clock{font-size:14px; font-weight:600; color:var(--cyan); letter-spacing:.1em;}
+#clock .colon{animation:blink 1.2s steps(1) infinite;}
+#phase{font-weight:600; color:var(--amber); letter-spacing:.2em;}
+#phase.res{color:var(--green);}
+.tb-val{color:var(--txt); font-weight:500;}
+.tgl{cursor:pointer; color:var(--dim); border:1px solid var(--line2); padding:2px 8px;
+  font-size:10px; letter-spacing:.15em;}
+.tgl:hover{color:var(--amber); border-color:var(--amber);}
+.tgl.on{color:var(--amber);}
+
+#main{display:grid; grid-template-columns:1fr 340px; min-height:0;}
+#viewport{position:relative; overflow:hidden; background:#05070C;}
+#viewport canvas{display:block;}
+#labels{position:absolute; inset:0; pointer-events:none; z-index:10; overflow:hidden;}
+.lbl{position:absolute; font-size:10px; letter-spacing:.12em; white-space:nowrap;
+  color:var(--dim); transform:translate(-50%,0); text-shadow:0 0 4px #000;}
+.lbl.BLU{color:var(--cyan);}
+.lbl.RED{color:var(--red);}
+.lbl.ghost{color:var(--amber);}
+
+#bookmarks{position:absolute; top:10px; left:10px; display:flex; gap:6px; z-index:20;}
+.bm{cursor:pointer; background:rgba(10,18,32,.85); border:1px solid var(--line2);
+  color:var(--dim); padding:4px 10px; font-size:9px; letter-spacing:.12em;}
+.bm:hover{color:var(--cyan); border-color:var(--cyan);}
+.bm b{color:var(--amber); font-weight:600; margin-right:5px;}
+
+#minimap{position:absolute; right:10px; bottom:10px; width:170px; height:170px;
+  border:1px solid var(--line2); background:rgba(7,12,20,.9); z-index:20;}
+#mm-title{position:absolute; right:10px; bottom:182px; z-index:21; font-size:8px;
+  color:var(--dimmer); letter-spacing:.2em;}
+
+/* 单位卡 */
+#unitcard{position:absolute; left:10px; bottom:10px; width:272px; z-index:25;
+  background:var(--panel); border:1px solid var(--line2); display:none;}
+#unitcard.show{display:block;}
+.uc-head{padding:6px 10px; border-bottom:1px solid var(--line);
+  display:flex; justify-content:space-between; align-items:center;}
+.uc-name{font-weight:700; color:var(--cyan); font-size:12px; letter-spacing:.08em;}
+.uc-name.RED{color:var(--red);}
+.uc-class{color:var(--dim); font-size:9px; text-align:right; max-width:150px;}
+.uc-body{padding:7px 10px; font-size:10px; line-height:1.75;}
+.uc-k{color:var(--dim); font-size:9px; letter-spacing:.1em;}
+.bar{display:inline-block; width:78px; height:6px; background:var(--line);
+  vertical-align:middle; margin:0 6px; position:relative;}
+.bar i{position:absolute; inset:0; background:var(--green); transform-origin:left;}
+.bar i.hurt{background:var(--amber);} .bar i.crit{background:var(--red);}
+.bar.heat i{background:var(--amber);} .bar.heat i.over{background:var(--red);}
+.pips{letter-spacing:2px; color:var(--cyan); font-size:11px;}
+.pips .off{color:var(--dimmer);}
+.uc-warn{color:var(--amber);} .uc-crit{color:var(--red);}
+
+#rightcol{display:grid; grid-template-rows:auto 1fr; border-left:1px solid var(--line);
+  background:var(--panel); min-height:0;}
+.panel-head{padding:6px 10px; border-bottom:1px solid var(--line);
+  color:var(--dim); font-size:10px; letter-spacing:.25em; display:flex; justify-content:space-between;}
+.panel-head .dot{color:var(--red); animation:blink 1.6s steps(1) infinite;}
+@keyframes blink{50%{opacity:.15}}
+#telegram{overflow-y:auto; padding:8px 10px; font-size:10.5px; line-height:1.9; min-height:0;}
+#telegram::-webkit-scrollbar{width:4px;}
+#telegram::-webkit-scrollbar-thumb{background:var(--line2);}
+.tg{white-space:pre-wrap; word-break:break-all; border-left:2px solid transparent; padding-left:6px;}
+.tg .ts{color:var(--dimmer); margin-right:6px;}
+.tg.BLU{border-left-color:var(--cyan);} .tg.RED{border-left-color:var(--red);}
+.tg.WEAPONS{color:var(--amber);} .tg.DAMAGE{color:var(--red);} .tg.LAUNCH{color:var(--amber);}
+.tg.FSM{color:var(--green); font-weight:600;} .tg.END{color:var(--green); font-weight:700;}
+
+#bottom{border-top:1px solid var(--line); background:var(--panel);
+  display:grid; grid-template-columns:auto 1fr 300px; gap:14px; padding:10px 14px; align-items:center;}
+#transport{display:flex; gap:6px; align-items:center;}
+.tbtn{cursor:pointer; background:rgba(16,28,44,.9); border:1px solid var(--line2);
+  color:var(--txt); padding:5px 12px; font-family:inherit; font-size:11px; letter-spacing:.1em;}
+.tbtn:hover{border-color:var(--cyan); color:var(--cyan);}
+.tbtn.on{border-color:var(--amber); color:var(--amber);}
+#tl-wrap{position:relative; height:44px;}
+#scrub{width:100%; position:absolute; bottom:16px; appearance:none; height:4px;
+  background:var(--line2); outline:none; cursor:pointer;}
+#scrub::-webkit-slider-thumb{appearance:none; width:10px; height:14px;
+  background:var(--cyan); border:1px solid #0a1420;}
+#ev-ticks{position:absolute; bottom:8px; left:0; right:0; height:6px; pointer-events:none;}
+.tick{position:absolute; width:2px; height:6px; background:var(--dimmer);}
+.tick.WEAPONS{background:var(--amber);} .tick.DAMAGE{background:var(--red);}
+.tick.LAUNCH{background:var(--cyan);}
+.tick.FSM,.tick.END{background:var(--green);}
+#legend{border-left:1px solid var(--line); padding-left:14px; height:100%;
+  font-size:9px; line-height:1.8; color:var(--dim); overflow:hidden; letter-spacing:.05em;}
+#legend b{font-weight:400;}
+#hint{position:absolute; left:10px; top:44px; color:var(--dimmer); font-size:9px;
+  letter-spacing:.1em; z-index:20; pointer-events:none;}
+
+/* CRT */
+#crt-scan{position:fixed; inset:0; pointer-events:none; z-index:90;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.12) 0 1px, transparent 1px 3px);}
+#crt-vig{position:fixed; inset:0; pointer-events:none; z-index:91;
+  background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.42) 100%);}
+body.nocrt #crt-scan, body.nocrt #crt-vig{display:none;}
+#topbar,#rightcol,#bottom,#unitcard{text-shadow:0 0 5px rgba(111,195,224,.14);}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="tb-cell"><span class="tb-label">REPLAY CLOCK</span><span id="clock">T+00:00<span class="colon">:</span>00</span></div>
+  <div class="tb-cell"><span class="tb-label">PHASE</span><span id="phase">DEPLOY</span></div>
+  <div class="tb-cell"><span class="tb-label">SCENARIO</span><span class="tb-val" id="scen">—</span></div>
+  <div class="tb-cell grow"></div>
+  <div class="tb-cell"><span class="tb-label">HASH</span><span class="tb-val" id="hash">—</span></div>
+  <div class="tb-cell"><span class="tgl" id="god-toggle">GOD VIEW: ON</span></div>
+  <div class="tb-cell"><span class="tgl" id="crt-toggle">显像管: 开</span></div>
+</div>
+<div id="main">
+  <div id="viewport"><div id="labels"></div>
+    <div id="bookmarks">
+      <span class="bm" data-view="sys"><b>壹</b>全域</span>
+      <span class="bm" data-view="home"><b>贰</b>母星</span>
+      <span class="bm" data-view="trk"><b>叁</b>交战区</span>
+    </div>
+    <div id="hint">DRAG 旋转 · WHEEL 缩放 · CLICK 选舰 · SPACE 播放 · ←→ 步进2s · 1/2/3 视角 · G 上帝</div>
+    <div id="mm-title">ECLIPTIC REF // 黄道俯视</div>
+    <canvas id="minimap" width="170" height="170"></canvas>
+    <div id="unitcard">
+      <div class="uc-head"><span class="uc-name" id="uc-name">—</span><span class="uc-class" id="uc-class">—</span></div>
+      <div class="uc-body" id="uc-body"></div>
+    </div>
+  </div>
+  <div id="rightcol">
+    <div class="panel-head"><span>电报流 // TELEGRAPH</span><span class="dot">● REC</span></div>
+    <div id="telegram"></div>
+  </div>
+</div>
+<div id="bottom">
+  <div id="transport">
+    <button class="tbtn" id="btn-play">▶ PLAY</button>
+    <button class="tbtn spd" data-s="1">1×</button>
+    <button class="tbtn spd on" data-s="8">8×</button>
+    <button class="tbtn spd" data-s="30">30×</button>
+  </div>
+  <div id="tl-wrap"><div id="ev-ticks"></div><input type="range" id="scrub" min="0" max="100" step="0.5" value="0"></div>
+  <div id="legend">
+    <b style="color:var(--cyan)">─</b> 舰船轨道预测 &nbsp;<b style="color:var(--amber)">◆┄</b> 弹-目标连线(巡航虚线/锁定实线)
+    &nbsp;<b style="color:#BFE8FF">│</b> 激光照射 &nbsp;<b>+</b> 动能弹丸<br>
+    <b style="color:var(--amber)">◌</b> 点火信号环 &nbsp;<b style="color:var(--red)">⊗</b> SPLASH 摧毁标记
+    &nbsp;<b style="color:var(--amber)">◇</b> 幽灵接触 &nbsp;<b style="color:var(--green)">◆</b> 拦截弹
+    &nbsp;点选导弹可展开详情
+  </div>
+</div>
+<div id="crt-scan"></div><div id="crt-vig"></div>
+
+<script src="./replay_data.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+"three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {elements, keplerProp} from './physics.js';
+
+const R = window.REPLAY;
+const DUR = R.meta.duration, MU = R.meta.mu;
+document.getElementById('hash').textContent = R.meta.hash;
+document.getElementById('scen').textContent = `${(R.meta.scenario||'—').toUpperCase()} · v${R.meta.version}`;
+document.getElementById('scrub').max = DUR;
+
+/* ── 渲染基础 ── */
+const vp = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+vp.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05070C);
+const camera = new THREE.PerspectiveCamera(50, 1, .01, 500);
+camera.position.set(5, 8, 10);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .08;
+controls.maxDistance = 120;
+function resize(){ const w=vp.clientWidth,h=vp.clientHeight;
+  renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+
+const S2T = (p) => new THREE.Vector3(p[0], p[2], p[1]); // sim z-up → three y-up
+
+/* 星图背景 + 黄道网格（美术基准：early_proto） */
+{ const g=new THREE.BufferGeometry(), p=[];
+  for(let i=0;i<1800;i++){ const r=60+Math.random()*180, t=Math.random()*Math.PI*2,
+    ph=Math.acos(2*Math.random()-1);
+    p.push(r*Math.sin(ph)*Math.cos(t), r*Math.cos(ph)*.6, r*Math.sin(ph)*Math.sin(t)); }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p,3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({color:0x33475E, size:.35}))); }
+scene.add(new THREE.PolarGridHelper(11, 12, 6, 72, 0x16283C, 0x0C1622));
+/* 远景碎片带（纯美术布景，地形机制留白，规则 §12 记账） */
+{ const g=new THREE.BufferGeometry(), p=[];
+  for(let i=0;i<1200;i++){ const r=12.2+Math.random()*2.6, t=Math.random()*Math.PI*2;
+    p.push(r*Math.cos(t), (Math.random()-.5)*.4, r*Math.sin(t)); }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p,3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({color:0x6A6250, size:.06, transparent:true, opacity:.4}))); }
+
+/* 母星：实体球 + 经纬线框 + 大气辉光 */
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32),
+  new THREE.MeshBasicMaterial({color:0x0A1826})));
+{ const wf = new THREE.LineSegments(
+    new THREE.WireframeGeometry(new THREE.SphereGeometry(1.002, 24, 16)),
+    new THREE.LineBasicMaterial({color:0x1E3A52, transparent:true, opacity:.28}));
+  scene.add(wf);
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(1.07, 32, 24),
+    new THREE.MeshBasicMaterial({color:0x1E4A66, transparent:true, opacity:.16,
+      side:THREE.BackSide, blending:THREE.AdditiveBlending, depthWrite:false}));
+  scene.add(glow); }
+/* 参考轨道环 */
+const ring = (r, color, dash=false, op=.3) => {
+  const pts=[]; for(let i=0;i<=128;i++){const a=i/128*Math.PI*2;
+    pts.push(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r));}
+  const g=new THREE.BufferGeometry().setFromPoints(pts);
+  const m=dash?new THREE.LineDashedMaterial({color,dashSize:.18,gapSize:.12,transparent:true,opacity:op})
+              :new THREE.LineBasicMaterial({color,transparent:true,opacity:op});
+  const l=new THREE.Line(g,m); if(dash) l.computeLineDistances(); scene.add(l); return l; };
+ring(1.35,0x2C4258,.35); ring(2.6,0x2C4258,false,.22); ring(9,0x1E2E44,true,.25);
+
+/* ── 符号纹理（程序生成兵牌）── */
+function circleCanvas(sz, fn){ const c=document.createElement('canvas');
+  c.width=c.height=sz; fn(c.getContext('2d'),sz); return new THREE.CanvasTexture(c); }
+function symbolTexture(color, station=false){
+  return circleCanvas(64, (x)=>{
+    x.strokeStyle=color; x.lineWidth=3;
+    if(station){ x.beginPath(); x.arc(32,32,16,0,7); x.stroke();
+      x.lineWidth=1.5; x.beginPath();
+      x.moveTo(32,8); x.lineTo(32,56); x.moveTo(8,32); x.lineTo(56,32); x.stroke(); }
+    else { x.strokeRect(18,22,28,20); x.lineWidth=2;
+      x.beginPath(); x.moveTo(18,42); x.lineTo(46,22); x.stroke(); } }); }
+const texBLU=symbolTexture('#6FC3E0'), texRED=symbolTexture('#FF5A44'),
+      texSTA=symbolTexture('#FF5A44', true),
+      texGHOST=circleCanvas(64,(x)=>{ x.strokeStyle='#FFB454'; x.lineWidth=3;
+        x.beginPath(); x.moveTo(32,6); x.lineTo(58,32); x.lineTo(32,58); x.lineTo(6,32);
+        x.closePath(); x.stroke();
+        x.fillStyle='#FFB454'; x.font='bold 26px monospace'; x.textAlign='center';
+        x.textBaseline='middle'; x.fillText('?',32,34); });
+const texBurn=circleCanvas(64,(x)=>{ // 点火信号环：琥珀虚线圆（热信号外泄的终端化表达，规则 §14）
+  x.strokeStyle='#FFB454'; x.lineWidth=2.5; x.setLineDash([5,4]);
+  x.beginPath(); x.arc(32,32,26,0,7); x.stroke(); });
+const texShot=circleCanvas(32,(x)=>{ // 动能弹丸：微型十字硬标（实体弹药符号，无辉光）
+  x.strokeStyle='#FFFFFF'; x.lineWidth=3;
+  x.beginPath(); x.moveTo(16,4); x.lineTo(16,28); x.moveTo(4,16); x.lineTo(28,16); x.stroke(); });
+const texSplash=circleCanvas(64,(x)=>{ // SPLASH 摧毁标记：扩散红环 + ✕（v0.0.3 §2.3）
+  x.strokeStyle='#FF5A44'; x.lineWidth=2.5;
+  x.beginPath(); x.arc(32,32,24,0,7); x.stroke();
+  x.beginPath(); x.moveTo(22,22); x.lineTo(42,42); x.moveTo(42,22); x.lineTo(22,42); x.stroke(); });
+function missileTexture(color, heavy){
+  return circleCanvas(48,(x)=>{ x.strokeStyle=color; x.lineWidth=heavy?4:2.5;
+    x.beginPath(); x.moveTo(24,6); x.lineTo(42,24); x.lineTo(24,42); x.lineTo(6,24);
+    x.closePath(); x.stroke();
+    if(heavy){ x.beginPath(); x.moveTo(24,14); x.lineTo(34,24); x.lineTo(24,34);
+      x.lineTo(14,24); x.closePath(); x.stroke(); } }); }
+const texMslOff=missileTexture('#FFB454',false), texMslOffR=missileTexture('#FF6A50',false),
+      texTorp=missileTexture('#FFD080',true),  texTorpR=missileTexture('#FF8A60',true),
+      texInt=missileTexture('#7FE0B0',false);
+
+/* ── 舰船对象：兵牌 + 拖尾 + 轨道预测线 + 点火信号环 ── */
+const shipObjs = {};
+for (const s of R.ships){
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: s.station?texSTA:(s.side==='BLU'?texBLU:texRED), transparent:true, depthTest:false}));
+  spr.scale.setScalar(s.station?.55:.36); spr.renderOrder=99; spr.userData=s; scene.add(spr);
+  const flare = new THREE.Sprite(new THREE.SpriteMaterial({map:texBurn, transparent:true, depthTest:false}));
+  flare.scale.setScalar(.62); flare.visible=false; flare.renderOrder=98; scene.add(flare);
+  const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({
+    color: s.side==='BLU'?0x4E8AA4:0x9A4A3C, transparent:true, opacity:.6}));
+  scene.add(trail);
+  const orb = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({
+    color: s.side==='BLU'?0x3E7A94:0x8A4A3C, transparent:true, opacity:.26}));
+  scene.add(orb);
+  const splash = new THREE.Sprite(new THREE.SpriteMaterial({map:texSplash, transparent:true, depthTest:false}));
+  splash.visible=false; splash.renderOrder=98; scene.add(splash);
+  shipObjs[s.id] = {spr, flare, trail, orb, splash, def:s};
+}
+/* 死舰信息（v0.0.3 §2.3）：首帧死亡时刻与位置，SPLASH 标记 20s 淡出后彻底消失 */
+const deathInfo = {};
+for (const s of R.ships){
+  for (const f of R.frames){ const sh=f.ships.find(x=>x.id===s.id);
+    if(sh && sh.dead){ deathInfo[s.id]={t:f.t, p:[...sh.p]}; break; } }
+}
+
+/* ── 导弹实体池（Map）：弹标 + 压暗拖尾 + 短速度矢量线（不画全轨环，防花屏）── */
+const mslObjs = new Map();
+function mslObj(m){
+  if(mslObjs.has(m.id)) return mslObjs.get(m.id);
+  const off = m.key==='interceptor' ? texInt
+    : m.key==='torp' ? (m.side==='BLU'?texTorp:texTorpR)
+    : (m.side==='BLU'?texMslOff:texMslOffR);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({map:off, transparent:true, depthTest:false}));
+  spr.scale.setScalar(m.key==='torp'?.30:.2); spr.renderOrder=97; scene.add(spr);
+  const col = m.key==='interceptor'?0x7FE0B0 : m.side==='BLU'?0xFFB454:0xFF6A50;
+  const trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({
+    color:col, transparent:true, opacity:.55, blending:THREE.AdditiveBlending }));
+  trail.visible=false; scene.add(trail); // 拖尾：仅点选时展开（v0.0.3 §2.2）
+  // tether：弹→目标连线（默认唯一伴随线）。巡航=虚线，末端锁定=实线
+  const tetherDash = new THREE.LineDashedMaterial({color:col, transparent:true, opacity:.35, dashSize:.1, gapSize:.08});
+  const tetherSolid = new THREE.LineBasicMaterial({color:col, transparent:true, opacity:.7});
+  const leader = new THREE.Line(new THREE.BufferGeometry(), tetherDash);
+  leader.userData = {tetherDash, tetherSolid};
+  scene.add(leader);
+  const o = {spr, trail, leader, key:m.key, side:m.side};
+  mslObjs.set(m.id, o); return o;
+}
+function dropMsl(id){ const o=mslObjs.get(id); if(!o) return;
+  scene.remove(o.spr); scene.remove(o.trail); scene.remove(o.leader);
+  o.spr.material.dispose(); o.trail.geometry.dispose(); o.leader.geometry.dispose();
+  o.leader.userData.tetherDash.dispose(); o.leader.userData.tetherSolid.dispose();
+  mslObjs.delete(id); }
+
+/* ── 幽灵接触（BLU 态势感知层）── */
+const ghostObjs = {};
+function ghostObj(key){
+  if(ghostObjs[key]) return ghostObjs[key];
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({map:texGHOST, transparent:true, depthTest:false}));
+  spr.scale.setScalar(.32); spr.renderOrder=96;
+  const err = new THREE.Line(new THREE.BufferGeometry(),
+    new THREE.LineBasicMaterial({color:0xFFB454, transparent:true, opacity:.3}));
+  scene.add(spr); scene.add(err);
+  return ghostObjs[key] = {spr, err};
+}
+
+/* ── 特效池：光束（实线）/ 近防曳光（虚线）/ 动能弹丸（光点）── */
+function linePool(n, dashed){
+  const pool=[];
+  for(let i=0;i<n;i++){
+    const m = dashed
+      ? new THREE.LineDashedMaterial({transparent:true, dashSize:.08, gapSize:.06})
+      : new THREE.LineBasicMaterial({transparent:true, blending:THREE.AdditiveBlending, depthWrite:false});
+    const l = new THREE.Line(new THREE.BufferGeometry(), m);
+    l.visible=false; l.frustumCulled=false; scene.add(l); pool.push(l); }
+  return pool;
+}
+const beamPool = linePool(96, false);
+const tracerPool = linePool(64, true);
+const shotPool = [];
+for(let i=0;i<72;i++){
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({map:texShot, transparent:true, depthTest:false}));
+  spr.visible=false; spr.renderOrder=97; scene.add(spr); shotPool.push(spr); }
+const BEAM_COL = { pdl:0xBFE8FF, beam:0x9FE0FF, heavybeam:0xFFFFFF, gat:0xFFB454,
+  coilgun:0xD8F0FF, gatling:0xFFB454 };
+
+/* ── 标签 ── */
+const labelsDiv = document.getElementById('labels');
+const labelEls = {};
+// v0.0.3 §2.4 缩放自适应：ZK=镜头距离补偿系数（世界物恒屏大小），LBLFS=标签字号
+let ZK = 1, LBLFS = 10;
+function labelEl(key, cls, text){
+  if(!labelEls[key]){ const d=document.createElement('div');
+    d.className='lbl '+cls; labelsDiv.appendChild(d); labelEls[key]=d; }
+  if(labelEls[key].textContent!==text) labelEls[key].textContent=text;
+  labelEls[key].style.display='block';
+  return labelEls[key]; }
+const v3 = new THREE.Vector3();
+function positionLabel(el,pos,dy){
+  v3.copy(pos).project(camera);
+  const x=(v3.x*.5+.5)*vp.clientWidth, y=(-v3.y*.5+.5)*vp.clientHeight;
+  if(v3.z>=1){ el.style.display='none'; return; }
+  el.style.fontSize = LBLFS+'px'; // 随缩放收缩
+  el.style.transform=`translate(${x}px,${y+dy*Math.sqrt(ZK)}px) translateX(-50%)`; }
+
+/* ── 轨道预测（浏览器端直接用 physics.js）── */
+function orbitGeom(r, v, line){
+  const el = elements(r, v, MU);
+  let T = (el.energy<0 && isFinite(el.period)) ? el.period : 2400;
+  T = Math.min(Math.max(T, 300), 7200);
+  const N=96, pts=[];
+  for(let k=0;k<=N;k++){ const st=keplerProp(r, v, MU, T*k/N); pts.push(S2T(st.r)); }
+  line.geometry.setFromPoints(pts);
+}
+
+/* ── 回放控制 ── */
+let pt=0, playing=false, speed=8, god=true, selected=null, camGoal=null;
+const clockEl=document.getElementById('clock'), phaseEl=document.getElementById('phase'),
+      tgEl=document.getElementById('telegram'), scrub=document.getElementById('scrub');
+let tgShown=0, lastBlip=0;
+const fmtT = t => `T+${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+
+let AC=null;
+function blip(f=660,d=.05,g=.03){ const now=performance.now(); if(now-lastBlip<90) return; lastBlip=now;
+  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),v=AC.createGain();
+    o.type='square'; o.frequency.value=f; v.gain.value=g;
+    o.connect(v); v.connect(AC.destination); o.start();
+    v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);
+    o.stop(AC.currentTime+d); }catch(e){} }
+
+document.getElementById('btn-play').onclick = togglePlay;
+function togglePlay(){ playing=!playing;
+  document.getElementById('btn-play').textContent = playing?'⏸ PAUSE':'▶ PLAY'; }
+addEventListener('keydown', e=>{
+  if(e.code==='Space'){e.preventDefault(); togglePlay();}
+  if(e.key==='ArrowRight') pt=Math.min(DUR,pt+2);
+  if(e.key==='ArrowLeft') pt=Math.max(0,pt-2);
+  if(e.key==='g'||e.key==='G') document.getElementById('god-toggle').click();
+  const k={1:'sys',2:'home',3:'trk'}[e.key]; if(k) flyView(k); });
+document.querySelectorAll('.spd').forEach(b=>b.onclick=()=>{
+  speed=+b.dataset.s; blip(600,.03,.02);
+  document.querySelectorAll('.spd').forEach(x=>x.classList.toggle('on',x===b)); });
+scrub.oninput = ()=>{ pt=+scrub.value; };
+document.getElementById('god-toggle').onclick = function(){
+  god=!god; this.textContent='GOD VIEW: '+(god?'ON':'OFF'); this.classList.toggle('on',god); };
+document.getElementById('god-toggle').classList.add('on');
+document.getElementById('crt-toggle').onclick = function(){
+  document.body.classList.toggle('nocrt');
+  this.textContent=document.body.classList.contains('nocrt')?'显像管: 关':'显像管: 开'; blip(550,.04,.02); };
+
+/* 相机书签 */
+const staDef = R.ships.find(s=>s.station);
+const VIEWS = { sys:[[0,12,16],[0,0,0]], home:[[3,4,5],[0,0,0]] };
+function flyView(k){
+  let v = VIEWS[k];
+  if(k==='trk'){ const o = staDef?shipObjs[staDef.id]:null;
+    const p = o?o.spr.position:new THREE.Vector3();
+    v = [[p.x+3,p.y+3.5,p.z+4],[p.x,p.y,p.z]]; }
+  if(v){ camGoal={pos:new THREE.Vector3(...v[0]), look:new THREE.Vector3(...v[1])}; blip(600,.04,.02); } }
+document.querySelectorAll('.bm').forEach(b=>b.addEventListener('click',()=>flyView(b.dataset.view)));
+
+/* 事件时间轴刻度 */
+const ticksDiv = document.getElementById('ev-ticks');
+for(const ev of R.events){
+  const key = ev.text.includes('DAMAGE')||ev.text.includes('损管')?'DAMAGE'
+    :ev.text.includes('LAUNCH')?'LAUNCH'
+    :ev.text.includes('WEAPONS')?'WEAPONS'
+    :ev.text.includes('FSM')||ev.text.includes('END')?'FSM':'';
+  const d=document.createElement('div'); d.className='tick '+key;
+  d.style.left=(ev.t/DUR*100)+'%'; ticksDiv.appendChild(d); }
+
+/* 帧查找 + 插值 */
+function frameAt(t){
+  let lo=0, hi=R.frames.length-1;
+  while(lo<hi){ const mid=(lo+hi)>>1; if(R.frames[mid].t<t) lo=mid+1; else hi=mid; }
+  const i=Math.max(1,lo), f0=R.frames[i-1], f1=R.frames[i]||f0;
+  const a=f1.t>f0.t ? (t-f0.t)/(f1.t-f0.t) : 0;
+  return {f0,f1,a,i};
+}
+const lerp3 = (p0,p1,a)=>[0,1,2].map(k=>p0[k]+(p1[k]-p0[k])*a);
+
+function render(){
+  const {f0,f1,a,i} = frameAt(pt);
+  // v0.0.3 §2.4：兵牌/弹药标记随镜头距离补偿，基准距离 12，钳制 0.35–6
+  ZK = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target)/12, .35, 6);
+  LBLFS = Math.round(THREE.MathUtils.clamp(10.5/Math.pow(ZK,.55), 7, 11));
+  clockEl.innerHTML = fmtT(pt).replace(':', '<span class="colon">:</span>');
+  const ph=f0.phase; phaseEl.textContent=ph; phaseEl.className=ph==='RESOLVED'?'res':'';
+  scrub.value = pt;
+
+  /* ── 舰船 ── */
+  const trailN = 90;
+  for(const id in shipObjs){
+    const o = shipObjs[id];
+    const s0=f0.ships.find(s=>s.id===id), s1=f1.ships.find(s=>s.id===id);
+    if(!s0||!s1) continue;
+    /* 死舰注销（v0.0.3 §2.3）：立即从图上消失，SPLASH 标记 20s 淡出 */
+    if(s0.dead){
+      o.spr.visible=o.trail.visible=o.orb.visible=o.flare.visible=false;
+      if(labelEls[id]) labelEls[id].style.display='none';
+      const dth=deathInfo[id];
+      if(dth && pt>=dth.t && pt<dth.t+20){
+        o.splash.visible=true; o.splash.position.copy(S2T(dth.p));
+        const kk=(pt-dth.t)/20;
+        o.splash.material.opacity=.9*(1-kk); o.splash.scale.setScalar((.3+.7*kk)*ZK);
+      } else o.splash.visible=false;
+      continue;
+    }
+    o.splash.visible=false;
+    const p = lerp3(s0.p,s1.p,a), v = lerp3(s0.v,s1.v,a);
+    o.spr.position.copy(S2T(p));
+    o.spr.scale.setScalar((o.def.station?.42:.30)*ZK); // §2.4 缩放补偿，基准尺寸收窄
+    o.spr.material.opacity = s0.dead ? .3 : 1;
+    o.spr.material.color.setScalar(s0.sig?1.35:1);
+    // 点火信号环：琥珀虚线环脉动（热信号外泄窗口，替代火光——终端不画火）
+    o.flare.visible = !!s0.sig && !s0.dead;
+    if(o.flare.visible){ o.flare.position.copy(o.spr.position);
+      o.flare.material.opacity=.45+.3*Math.sin(performance.now()*.012);
+      o.flare.scale.setScalar((.52+.05*Math.sin(performance.now()*.012))*ZK); }
+    const pts=[];
+    for(let k=Math.max(0,i-trailN); k<=i; k++){
+      const sh=R.frames[k].ships.find(s=>s.id===id); if(!sh) continue;
+      pts.push(S2T(sh.p)); }
+    o.trail.geometry.setFromPoints(pts);
+    const isRed = o.def.side==='RED';
+    const showShip = god || !isRed;
+    o.spr.visible = o.trail.visible = showShip;
+    o.flare.visible = o.flare.visible && showShip;
+    o.orb.visible = showShip && !s0.dead;
+    if(o.orb.visible){
+      orbitGeom(p, v, o.orb);
+      o.orb.material.opacity = selected===id ? .85 : (isRed?.25:.3);
+      o.orb.material.color.set(selected===id ? (isRed?0xFF5A44:0x6FC3E0) : (isRed?0x8A4A3C:0x3E7A94)); }
+    const el = labelEl(id, s0.dead?'':o.def.side, o.def.name+(s0.dead?' ☠':''));
+    if(!showShip) el.style.display='none'; else positionLabel(el, o.spr.position, o.def.station?24:16);
+  }
+
+  /* ── 导弹实体：弹标 + 弹-目标 tether（默认）／拖尾（点选展开）── */
+  const seenM = new Set();
+  const m0 = new Map(f0.missiles.map(m=>[m.id,m])), m1 = new Map(f1.missiles.map(m=>[m.id,m]));
+  //  tether 目标位置：god 视角连真值，BLU 视角连航迹估值（感知保真，v0.0.3 §2.1）
+  const tgtPosFor = (tid) => {
+    if(!tid) return null;
+    const sh=f0.ships.find(x=>x.id===tid), mm=f0.missiles.find(x=>x.id===tid);
+    if(god) return sh?sh.p : mm?mm.p : null;
+    const c=f0.contacts.find(c=>c.side==='BLU'&&c.id===tid);
+    if(c) return c.p;
+    if(sh && R.ships.find(d=>d.id===tid)?.side==='BLU') return sh.p;
+    return null;
+  };
+  for(const [id, mm0] of m0){
+    seenM.add(id);
+    const mm1 = m1.get(id)||mm0;
+    const o = mslObj(mm0);
+    const p = lerp3(mm0.p, mm1.p, a);
+    o.spr.position.copy(S2T(p));
+    o.spr.scale.setScalar((o.key==='torp'?.24:.16)*ZK); // §2.4 缩放补偿
+    const term = mm0.state==='TERMINAL';
+    o.spr.material.color.setScalar(term?1.8:1);
+    const tp = tgtPosFor(mm0.tgt);
+    if(tp){
+      o.leader.geometry.setFromPoints([S2T(p), S2T(tp)]);
+      o.leader.material = term ? o.leader.userData.tetherSolid : o.leader.userData.tetherDash;
+      if(!term) o.leader.computeLineDistances();
+      o.leader.visible = true;
+    } else o.leader.visible = false;
+    // 拖尾 + 末端高亮：仅点选时展开
+    if(selected===id){
+      const pts=[];
+      for(let k=Math.max(0,i-44); k<=i; k++){
+        const fm=R.frames[k].missiles.find(x=>x.id===id); if(!fm) continue;
+        pts.push(S2T(fm.p)); }
+      o.trail.geometry.setFromPoints(pts);
+      o.trail.visible=true;
+    } else o.trail.visible=false;
+  }
+  for(const id of [...mslObjs.keys()]) if(!seenM.has(id)) dropMsl(id);
+
+  /* ── 光束与曳光 ── */
+  let nb=0, nt=0;
+  for(const b of (f0.beams||[])){
+    const dashed = b.kind==='gat';
+    const pool = dashed?tracerPool:beamPool;
+    const idx = dashed?nt++:nb++;
+    if(idx>=pool.length) break;
+    const l = pool[idx];
+    l.geometry.setFromPoints([S2T(b.from), S2T(b.to)]);
+    if(dashed) l.computeLineDistances();
+    l.material.color.set(BEAM_COL[b.kind]??0xBFE8FF);
+    l.material.opacity = b.kind==='heavybeam'?1 : b.kind==='beam'?.85 : dashed?.4:.7;
+    l.visible = true; }
+  for(let k=nb;k<beamPool.length;k++) beamPool[k].visible=false;
+  for(let k=nt;k<tracerPool.length;k++) tracerPool[k].visible=false;
+
+  /* ── 动能弹丸：firePos→aimPt 微型十字硬标（实体弹药，无辉光）── */
+  let ns=0;
+  for(const sh of (f0.shots||[])){
+    if(pt<sh.fireT||pt>=sh.tImpact||ns>=shotPool.length) continue;
+    const f=(pt-sh.fireT)/Math.max(.001, sh.tImpact-sh.fireT);
+    const p=lerp3(sh.from, sh.to, f);
+    const spr=shotPool[ns++];
+    spr.position.copy(S2T(p));
+    spr.material.color.set(sh.kind==='coilgun'?0xD8F0FF:0xC8A86A);
+    spr.material.opacity = sh.kind==='coilgun'?.95:.6;
+    spr.scale.setScalar((sh.kind==='coilgun'?.075:.045)*ZK); // §2.4 缩放补偿
+    spr.visible=true; }
+  for(let k=ns;k<shotPool.length;k++) shotPool[k].visible=false;
+
+  /* ── 幽灵接触（BLU 视角）── */
+  const seen = new Set();
+  for(const c of f0.contacts){
+    if(c.side!=='BLU') continue;
+    const key=c.id; seen.add(key);
+    const g = ghostObj(key);
+    const hiddenByGod = god && (R.ships.some(s=>s.id===c.id) || m0.has(c.id)); // 上帝视角下真身已画
+    g.spr.visible = !hiddenByGod; g.err.visible = !hiddenByGod && c.ghost;
+    g.spr.position.copy(S2T(c.p));
+    g.spr.scale.setScalar(.26*ZK); // §2.4 缩放补偿
+    g.spr.material.opacity = c.ghost ? .25+.5*c.conf : .95;
+    if(c.ghost){
+      const r=(1-c.conf)*1.6+.1;
+      const pts=[]; for(let k2=0;k2<=48;k2++){const a2=k2/48*Math.PI*2;
+        pts.push(new THREE.Vector3(c.p[0]+Math.cos(a2)*r, c.p[2], c.p[1]+Math.sin(a2)*r));}
+      g.err.geometry.setFromPoints(pts);
+      g.err.material.opacity=.1+.25*c.conf; }
+    const el = labelEl('g'+key,'ghost', c.label+(c.ghost?' ?':''));
+    // §2.4：远景时幽灵标签太密，只留标记不挂字
+    if(hiddenByGod || ZK>2.2){ el.style.display='none'; } else positionLabel(el, g.spr.position, 14);
+  }
+  for(const key in ghostObjs) if(!seen.has(key)){
+    ghostObjs[key].spr.visible=false; ghostObjs[key].err.visible=false;
+    if(labelEls['g'+key]) labelEls['g'+key].style.display='none'; }
+
+  /* ── 电报流 ── */
+  while(tgShown<R.events.length && R.events[tgShown].t<=pt){
+    const ev=R.events[tgShown++];
+    const tag = ev.text.match(/\/\/ (\w+)/)?.[1]||'';
+    const d=document.createElement('div');
+    d.className=`tg ${ev.side} ${tag}`;
+    d.innerHTML=`<span class="ts">${fmtT(ev.t)}</span>${ev.text.replace(/^\S+\s+/,'')}`;
+    tgEl.appendChild(d);
+    if(playing){
+      if(tag==='LAUNCH') blip(880,.03,.018);
+      else if(tag==='DAMAGE'||ev.text.includes('KILL')) blip(220,.06,.03);
+      else if(tag==='FSM'||tag==='END') blip(520,.05,.028); } }
+  while(tgShown>0 && R.events[tgShown-1].t>pt){ tgShown--; tgEl.lastChild.remove(); }
+  tgEl.scrollTop = tgEl.scrollHeight;
+
+  updateUnitCard(f0);
+  drawMinimap(f0);
+  if(camGoal){ camera.position.lerp(camGoal.pos,.07); controls.target.lerp(camGoal.look,.07);
+    if(camera.position.distanceTo(camGoal.pos)<.08) camGoal=null; }
+  controls.update();
+  renderer.render(scene,camera);
+}
+
+/* ── 小图：黄道俯视 ── */
+const mm = document.getElementById('minimap').getContext('2d');
+function drawMinimap(f){
+  const s=170, c=s/2, k=(c-8)/10;
+  mm.fillStyle='#070C14'; mm.fillRect(0,0,s,s);
+  mm.strokeStyle='#1A2C40'; mm.strokeRect(.5,.5,s-1,s-1);
+  const circ=(r,st,dash)=>{ mm.strokeStyle=st; mm.setLineDash(dash||[]);
+    mm.beginPath(); mm.arc(c,c,r*k,0,7); mm.stroke(); mm.setLineDash([]); };
+  circ(1.35,'#24384E'); circ(2.6,'#1C2E42'); circ(9,'#182434',[3,3]);
+  mm.fillStyle='#2C5670'; mm.beginPath(); mm.arc(c,c,3,0,7); mm.fill();
+  for(const sh of f.ships){
+    if(sh.side==='RED'&&!god) continue;
+    mm.fillStyle = sh.dead?'#3A4A5E' : sh.side==='BLU'?'#6FC3E0':'#FF5A44';
+    mm.fillRect(c+sh.p[0]*k-1.5, c+sh.p[1]*k-1.5, 3,3); }
+  mm.fillStyle='#FFB454';
+  for(const m of f.missiles) mm.fillRect(c+m.p[0]*k-1, c+m.p[1]*k-1, 2,2);
+  const ca=Math.atan2(camera.position.z, camera.position.x);
+  mm.strokeStyle='#FFB454'; mm.globalAlpha=.6; mm.beginPath();
+  mm.moveTo(c,c); mm.lineTo(c+Math.cos(ca-.12)*c, c+Math.sin(ca-.12)*c);
+  mm.moveTo(c,c); mm.lineTo(c+Math.cos(ca+.12)*c, c+Math.sin(ca+.12)*c);
+  mm.stroke(); mm.globalAlpha=1; }
+
+/* ── 点选（舰船 + 导弹，v0.0.3 §2.2）── */
+const ray=new THREE.Raycaster();
+renderer.domElement.addEventListener('click', e=>{
+  const r=renderer.domElement.getBoundingClientRect();
+  const m=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(m,camera);
+  const pool=[...Object.values(shipObjs).map(o=>o.spr), ...[...mslObjs.values()].map(o=>o.spr)];
+  const hits=ray.intersectObjects(pool);
+  if(hits.length){
+    const hit=hits[0].object;
+    selected = hit.userData.id ?? [...mslObjs.entries()].find(([,o])=>o.spr===hit)?.[0] ?? selected;
+    blip(660,.04,.025);
+    document.getElementById('unitcard').classList.add('show'); } });
+
+/* ── 单位卡 ── */
+const ucBody=document.getElementById('uc-body');
+const fuel0 = {};
+for(const s of R.ships){ const f=R.frames[0].ships.find(x=>x.id===s.id);
+  fuel0[s.id]=f?f.fuel:1; }
+function bar(v,max,heat=false){ const r=Math.max(0,Math.min(1,v/max));
+  const cls=heat?(r>.85?'over':''):(r<.25?'crit':r<.6?'hurt':'');
+  return `<span class="bar${heat?' heat':''}"><i class="${cls}" style="transform:scaleX(${r})"></i></span>${Math.round(v)}`; }
+function updateUnitCard(f){
+  if(!selected) return;
+  const def=R.ships.find(s=>s.id===selected);
+  /* 导弹详情卡（v0.0.3 §2.2） */
+  if(!def){
+    const m=f.missiles.find(x=>x.id===selected);
+    if(!m){ selected=null; document.getElementById('unitcard').classList.remove('show'); return; }
+    const wname=(R.weapons[m.key]&&R.weapons[m.key][m.side])||m.key;
+    document.getElementById('uc-name').textContent = `${wname} [${m.id}]`;
+    document.getElementById('uc-name').className = 'uc-name'+(m.side==='RED'?' RED':'');
+    document.getElementById('uc-class').textContent = (m.mode==='ballistic'?'直射弹道 // BALLISTIC':'制导弹道 // GUIDED')+' · '+m.side;
+    const tgtDef=R.ships.find(s=>s.id===m.tgt);
+    ucBody.innerHTML =
+      `<div><span class="uc-k">状　态 </span>${m.state==='TERMINAL'?'<span class="uc-crit">末端锁定 // TERMINAL</span>':'巡航 // CRUISE'}</div>`
+      +`<div><span class="uc-k">剩余ΔV </span>${(m.dvLeft??0).toFixed(2)}格</div>`
+      +`<div><span class="uc-k">目　标 </span>${tgtDef?tgtDef.name:(m.tgt||'—')}</div>`
+      +`<div><span class="uc-k">航程余量 </span>${m.eta??'—'}s 后自毁</div>`;
+    return;
+  }
+  const s=f.ships.find(s=>s.id===selected);
+  if(!s) return;
+  if(s.dead){ selected=null; document.getElementById('unitcard').classList.remove('show'); return; } // 死舰注销，卡片随之关闭
+  document.getElementById('uc-name').textContent = `${def.name} [${def.cls}] ${def.side}${s.dead?' ☠':''}`;
+  document.getElementById('uc-name').className = 'uc-name'+(def.side==='RED'?' RED':'');
+  document.getElementById('uc-class').textContent = def.clsName;
+  const fuelMax = Math.max(fuel0[selected]||1, s.fuel);
+  const pip = Math.round(s.fuel/fuelMax*10);
+  const heatPct = Math.round(s.heat/def.heatCap*100);
+  const radTxt = s.sys.RADI<=0 ? '<span class="uc-crit">失效</span>'
+    : s.rad ? '<span style="color:var(--green)">展开</span>' : '<span class="uc-warn">收拢</span>';
+  const magTxt = Object.entries(s.mag||{}).map(([k,v])=>{
+    const nm=(R.weapons[k]&&R.weapons[k][def.side])||k;
+    return `${nm.split(' ').pop()} ×${v}`; }).join(' · ')||'—';
+  ucBody.innerHTML =
+    `<div><span class="uc-k">ΔV 储量 </span><span class="pips">${'▮'.repeat(pip)}<span class="off">${'▮'.repeat(10-pip)}</span></span> ${s.fuel.toFixed(2)}格</div>`
+    +`<div><span class="uc-k">热 累 积 </span>${bar(s.heat,def.heatCap,true)} <span class="${heatPct>85?'uc-crit':heatPct>60?'uc-warn':''}">${heatPct}%</span> 散热板 ${radTxt}</div>`
+    +`<div><span class="uc-k">火力通道 </span>${s.ch} ${s.sig?'<span class="uc-warn">// 点火信号外泄</span>':''}</div>`
+    +`<div><span class="uc-k">弹 舱 </span>${magTxt}</div>`
+    +Object.entries(s.sys).map(([k,v])=>
+      `<div><span class="uc-k">${k.padEnd(6)}</span>${bar(v,def.sysMax)}</div>`).join('')
+    +`<div style="color:var(--dim)">INTENT: ${s.intent||'—'}</div>`; }
+
+/* ── 主循环 ── */
+let last=performance.now();
+function animate(now){
+  requestAnimationFrame(animate);
+  const dt=(now-last)/1000; last=now;
+  if(playing) pt=Math.min(DUR, pt+dt*speed);
+  render(); }
+resize(); animate(performance.now());
+</script>
+</body>
+</html>

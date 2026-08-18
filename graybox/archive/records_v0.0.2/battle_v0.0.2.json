@@ -1,0 +1,224 @@
+{
+ "version": "0.0.2",
+ "scenario": "terra-defense",
+ "seed": 7,
+ "orders": [
+  {
+   "t": 0,
+   "type": "ROE",
+   "side": "BLU",
+   "roe": {
+    "weapons": "TIGHT"
+   }
+  },
+  {
+   "t": 0,
+   "type": "ROE",
+   "side": "RED",
+   "roe": {
+    "weapons": "FREE",
+    "aim": "AUTO"
+   }
+  },
+  {
+   "t": 0,
+   "type": "SNAPSHOT"
+  },
+  {
+   "t": 208,
+   "type": "ROE",
+   "side": "BLU",
+   "roe": {
+    "weapons": "FREE",
+    "aim": "AUTO"
+   }
+  },
+  {
+   "t": 210,
+   "type": "INTENT",
+   "side": "BLU",
+   "ship": "DDG2",
+   "intent": {
+    "task": "INTERCEPT",
+    "targetId": "KUNLUN",
+    "params": {
+     "aggression": 0.6,
+     "arrival": "MATCH"
+    }
+   }
+  },
+  {
+   "t": 225,
+   "type": "INTENT",
+   "side": "RED",
+   "ship": "KUNLUN",
+   "intent": {
+    "task": "RENDEZVOUS",
+    "targetId": "STA",
+    "params": {
+     "aggression": 0.5
+    }
+   }
+  },
+  {
+   "t": 272,
+   "type": "INTENT",
+   "side": "RED",
+   "ship": "JINGWEI",
+   "intent": {
+    "task": "RENDEZVOUS",
+    "targetId": "STA",
+    "params": {
+     "aggression": 0.4
+    }
+   }
+  },
+  {
+   "t": 260,
+   "type": "SNAPSHOT"
+  },
+  {
+   "t": 340,
+   "type": "SNAPSHOT"
+  },
+  {
+   "t": 500,
+   "type": "SNAPSHOT"
+  },
+  {
+   "t": 520,
+   "type": "INTENT",
+   "side": "BLU",
+   "ship": "DDG1",
+   "intent": {
+    "task": "INTERCEPT",
+    "targetId": "KUNLUN",
+    "params": {
+     "aggression": 0.5,
+     "arrival": "MATCH"
+    }
+   }
+  },
+  {
+   "t": 545,
+   "type": "INTENT",
+   "side": "BLU",
+   "ship": "DDG2",
+   "intent": {
+    "task": "INTERCEPT",
+    "targetId": "JINGWEI",
+    "params": {
+     "aggression": 0.6,
+     "arrival": "MATCH"
+    }
+   }
+  },
+  {
+   "t": 520,
+   "type": "INTENT",
+   "side": "RED",
+   "ship": "JINGWEI",
+   "intent": {
+    "task": "RENDEZVOUS",
+    "targetId": "STA",
+    "params": {
+     "aggression": 0.3
+    }
+   }
+  },
+  {
+   "t": 530,
+   "type": "INTENT",
+   "side": "RED",
+   "ship": "KUNLUN",
+   "intent": {
+    "task": "RENDEZVOUS",
+    "targetId": "STA",
+    "params": {
+     "aggression": 0.3
+    }
+   }
+  },
+  {
+   "t": 645,
+   "type": "INTENT",
+   "side": "RED",
+   "ship": "KUNLUN",
+   "intent": {
+    "task": "SHADOW",
+    "targetId": "STA",
+    "params": {
+     "standoff": 0.05
+    }
+   }
+  },
+  {
+   "t": 650,
+   "type": "INTENT",
+   "side": "RED",
+   "ship": "JINGWEI",
+   "intent": {
+    "task": "SHADOW",
+    "targetId": "STA",
+    "params": {
+     "standoff": 0.05
+    }
+   }
+  },
+  {
+   "t": 655,
+   "type": "INTENT",
+   "side": "BLU",
+   "ship": "DDG1",
+   "intent": {
+    "task": "SHADOW",
+    "targetId": "KUNLUN",
+    "params": {
+     "standoff": 0.06
+    }
+   }
+  },
+  {
+   "t": 660,
+   "type": "INTENT",
+   "side": "BLU",
+   "ship": "DDG2",
+   "intent": {
+    "task": "ORBIT",
+    "targetId": "TERRA",
+    "params": {
+     "altitude": 0.5
+    }
+   }
+  },
+  {
+   "t": 700,
+   "type": "SNAPSHOT"
+  },
+  {
+   "t": 800,
+   "type": "SNAPSHOT"
+  }
+ ],
+ "duration": 3600,
+ "result": "STALEMATE",
+ "phases": [
+  {
+   "t": 0,
+   "phase": "DEPLOY"
+  },
+  {
+   "t": 185.5,
+   "phase": "CONTACT"
+  },
+  {
+   "t": 219,
+   "phase": "ENGAGED"
+  },
+  {
+   "t": 3600,
+   "phase": "RESOLVED"
+  }
+ ],
+ "finalHash": "5b1007f1541f2e5d"
+}

@@ -1,0 +1,411 @@
+
+══════════════════════════════════════════════════════════════════════════════
+FULL STATE DUMP T+00:00
+══════════════════════════════════════════════════════════════════════════════
+KESTREL [STA] BLU
+
+  r=1.350DU  a=1.350  e=0.000  inc=0.0°  T=99s
+
+  fuel ▯▯▯▯▯ 0.00格  ammo ∞  sys: PROP 200 / SENS 200 / WEPN 200 / CIC 200
+
+  intent: —
+ARCLIGHT [DDG] BLU
+
+  r=2.600DU  a=2.600  e=0.000  inc=0.0°  T=263s
+
+  fuel ▮▮▮▮▮ 5.00格  ammo 100  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+BARROW [DDG] BLU
+
+  r=2.600DU  a=2.600  e=0.000  inc=0.0°  T=263s
+
+  fuel ▮▮▮▮▮ 5.00格  ammo 100  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+昆仑 [CG] RED
+
+  r=6.450DU  a=3.950  e=0.633  inc=22.0°  T=493s
+
+  fuel ▮▮▮▮▮ 5.00格  ammo 100  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+精卫 [DDG] RED
+
+  r=7.500DU  a=4.475  e=0.676  inc=22.0°  T=595s
+
+  fuel ▮▮▮▮▮ 5.00格  ammo 100  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+
+── BLU CONTACT PICTURE (ROE: TIGHT) ──
+  (no contacts)
+
+── RED CONTACT PICTURE (ROE: FREE) ──
+  (no contacts)
+
+── PAIRWISE (真值，仅调试终端可见) ──
+  KESTREL ↔ ARCLIGHT: d=1.921DU  relV=0.72
+  KESTREL ↔ BARROW: d=3.939DU  relV=1.72
+  KESTREL ↔ 昆仑: d=5.100DU  relV=0.75
+  KESTREL ↔ 精卫: d=8.850DU  relV=1.23
+  ARCLIGHT ↔ BARROW: d=4.935DU  relV=1.37
+  ARCLIGHT ↔ 昆仑: d=4.999DU  relV=0.58
+  ARCLIGHT ↔ 精卫: d=9.496DU  relV=0.90
+  BARROW ↔ 昆仑: d=9.027DU  relV=0.98
+  BARROW ↔ 精卫: d=4.950DU  relV=0.51
+  昆仑 ↔ 精卫: d=13.950DU  relV=0.52
+
+══════════════════════════════════════════════════════════════════════════════
+FULL STATE DUMP T+04:20
+══════════════════════════════════════════════════════════════════════════════
+KESTREL [STA] BLU
+
+  r=1.350DU  a=1.350  e=0.000  inc=0.0°  T=99s
+
+  fuel ▯▯▯▯▯ 0.00格  ammo ∞  sys: PROP 116 / SENS 200 / WEPN 200 / CIC 200
+
+  intent: —
+ARCLIGHT [DDG] BLU
+
+  r=2.600DU  a=2.600  e=0.000  inc=0.0°  T=263s
+
+  fuel ▮▮▮▮▮ 5.00格  ammo 100  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+BARROW [DDG] BLU
+
+  r=1.555DU  a=2.752  e=0.436  inc=21.3°  T=287s
+
+  fuel ▮▮▮▮▯ 4.10格  ammo 100  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: INTERCEPT→KUNLUN [COAST]
+昆仑 [CG] RED 🔥SIG
+
+  r=1.347DU  a=1.346  e=0.004  inc=0.7°  T=98s
+
+  fuel ▮▮▮▮▯ 3.91格  ammo 58  sys: PROP 64 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+精卫 [DDG] RED
+
+  r=2.695DU  a=4.475  e=0.676  inc=22.0°  T=595s
+
+  fuel ▮▮▮▮▮ 5.00格  ammo 100  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+
+── BLU CONTACT PICTURE (ROE: FREE) ──
+  TRK-1101 [CG] conf=1.00 FRESH  a=1.35 e=0.00 inc=0.7°
+  TRK-1102 [DDG] conf=1.00 FRESH  a=4.48 e=0.68 inc=22.0°
+
+── RED CONTACT PICTURE (ROE: FREE) ──
+  901号航迹 [DDG] conf=1.00 FRESH  a=2.75 e=0.44 inc=21.3°
+  902号航迹 [STA] conf=1.00 FRESH  a=1.35 e=0.00 inc=0.0°
+
+── PAIRWISE (真值，仅调试终端可见) ──
+  KESTREL ↔ ARCLIGHT: d=3.940DU  relV=1.72
+  KESTREL ↔ BARROW: d=0.574DU  relV=0.13
+  KESTREL ↔ 昆仑: d=0.016DU  relV=0.00
+  KESTREL ↔ 精卫: d=1.819DU  relV=1.02
+  ARCLIGHT ↔ BARROW: d=4.077DU  relV=1.83
+  ARCLIGHT ↔ 昆仑: d=3.937DU  relV=1.72
+  ARCLIGHT ↔ 精卫: d=4.901DU  relV=1.23
+  BARROW ↔ 昆仑: d=0.589DU  relV=0.13
+  BARROW ↔ 精卫: d=1.530DU  relV=1.08
+  昆仑 ↔ 精卫: d=1.832DU  relV=1.03
+
+══════════════════════════════════════════════════════════════════════════════
+FULL STATE DUMP T+05:40
+══════════════════════════════════════════════════════════════════════════════
+KESTREL [STA] BLU
+
+  r=1.350DU  a=1.350  e=0.000  inc=0.0°  T=99s
+
+  fuel ▯▯▯▯▯ 0.00格  ammo ∞  sys: PROP 2 / SENS 200 / WEPN 200 / CIC 3
+
+  intent: —
+ARCLIGHT [DDG] BLU
+
+  r=2.600DU  a=2.600  e=0.000  inc=0.0°  T=263s
+
+  fuel ▮▮▮▮▮ 5.00格  ammo 100  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+BARROW [DDG] BLU
+
+  r=2.390DU  a=2.053  e=0.210  inc=15.8°  T=185s
+
+  fuel ▮▮▮▮▯ 3.53格  ammo 100  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+昆仑 [CG] RED
+
+  r=1.351DU  a=1.346  e=0.004  inc=0.7°  T=98s
+
+  fuel ▮▮▮▮▯ 3.91格  ammo 1  sys: PROP 0 / SENS 100 / WEPN 49 / CIC 100
+
+  intent: —
+精卫 [DDG] RED
+
+  r=1.334DU  a=1.342  e=0.007  inc=0.8°  T=98s
+
+  fuel ▮▮▮▮▯ 3.90格  ammo 2  sys: PROP 100 / SENS 100 / WEPN 0 / CIC 100
+
+  intent: —
+
+── BLU CONTACT PICTURE (ROE: FREE) ──
+  TRK-1101 [CG] conf=1.00 FRESH  a=1.35 e=0.00 inc=0.7°
+  TRK-1102 [DDG] conf=1.00 FRESH  a=1.34 e=0.01 inc=0.8°
+
+── RED CONTACT PICTURE (ROE: FREE) ──
+  901号航迹 [DDG] conf=0.75 GHOST age=30s  a=2.05 e=0.21 inc=15.8°
+  902号航迹 [STA] conf=1.00 FRESH  a=1.35 e=0.00 inc=0.0°
+
+── PAIRWISE (真值，仅调试终端可见) ──
+  KESTREL ↔ ARCLIGHT: d=1.305DU  relV=0.33
+  KESTREL ↔ BARROW: d=3.005DU  relV=1.39
+  KESTREL ↔ 昆仑: d=0.032DU  relV=0.03
+  KESTREL ↔ 精卫: d=0.048DU  relV=0.03
+  ARCLIGHT ↔ BARROW: d=3.601DU  relV=1.06
+  ARCLIGHT ↔ 昆仑: d=1.316DU  relV=0.34
+  ARCLIGHT ↔ 精卫: d=1.337DU  relV=0.35
+  BARROW ↔ 昆仑: d=3.026DU  relV=1.39
+  BARROW ↔ 精卫: d=3.025DU  relV=1.41
+  昆仑 ↔ 精卫: d=0.022DU  relV=0.01
+
+══════════════════════════════════════════════════════════════════════════════
+FULL STATE DUMP T+08:20
+══════════════════════════════════════════════════════════════════════════════
+KESTREL [STA] BLU
+
+  r=1.350DU  a=1.350  e=0.000  inc=0.0°  T=99s
+
+  fuel ▯▯▯▯▯ 0.00格  ammo ∞  sys: PROP 2 / SENS 200 / WEPN 200 / CIC 3
+
+  intent: —
+ARCLIGHT [DDG] BLU
+
+  r=2.600DU  a=2.600  e=0.000  inc=0.0°  T=263s
+
+  fuel ▮▮▮▮▮ 5.00格  ammo 100  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+BARROW [DDG] BLU
+
+  r=2.109DU  a=2.053  e=0.210  inc=15.8°  T=185s
+
+  fuel ▮▮▮▮▯ 3.53格  ammo 100  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+昆仑 [CG] RED
+
+  r=1.345DU  a=1.346  e=0.004  inc=0.7°  T=98s
+
+  fuel ▮▮▮▮▯ 3.91格  ammo 1  sys: PROP 0 / SENS 100 / WEPN 0 / CIC 100
+
+  intent: —
+精卫 [DDG] RED
+
+  r=1.345DU  a=1.342  e=0.007  inc=0.8°  T=98s
+
+  fuel ▮▮▮▮▯ 3.90格  ammo 2  sys: PROP 100 / SENS 100 / WEPN 0 / CIC 100
+
+  intent: —
+
+── BLU CONTACT PICTURE (ROE: FREE) ──
+  TRK-1101 [CG] conf=1.00 FRESH  a=1.35 e=0.00 inc=0.7°
+  TRK-1102 [DDG] conf=1.00 FRESH  a=1.34 e=0.01 inc=0.8°
+
+── RED CONTACT PICTURE (ROE: FREE) ──
+  901号航迹 [DDG] conf=1.00 FRESH  a=2.05 e=0.21 inc=15.8°
+  902号航迹 [STA] conf=1.00 FRESH  a=1.35 e=0.00 inc=0.0°
+
+── PAIRWISE (真值，仅调试终端可见) ──
+  KESTREL ↔ ARCLIGHT: d=1.370DU  relV=0.38
+  KESTREL ↔ BARROW: d=0.798DU  relV=0.42
+  KESTREL ↔ 昆仑: d=0.100DU  relV=0.07
+  KESTREL ↔ 精卫: d=0.136DU  relV=0.11
+  ARCLIGHT ↔ BARROW: d=0.676DU  relV=0.22
+  ARCLIGHT ↔ 昆仑: d=1.435DU  relV=0.42
+  ARCLIGHT ↔ 精卫: d=1.459DU  relV=0.44
+  BARROW ↔ 昆仑: d=0.846DU  relV=0.47
+  BARROW ↔ 精卫: d=0.865DU  relV=0.49
+  昆仑 ↔ 精卫: d=0.036DU  relV=0.04
+
+══════════════════════════════════════════════════════════════════════════════
+FINAL STATE
+
+══════════════════════════════════════════════════════════════════════════════
+FULL STATE DUMP T+10:56
+══════════════════════════════════════════════════════════════════════════════
+KESTREL [STA] BLU
+
+  r=1.350DU  a=1.350  e=0.000  inc=0.0°  T=99s
+
+  fuel ▯▯▯▯▯ 0.00格  ammo ∞  sys: PROP 2 / SENS 200 / WEPN 200 / CIC 3
+
+  intent: —
+ARCLIGHT [DDG] BLU
+
+  r=1.365DU  a=1.378  e=0.010  inc=0.7°  T=102s
+
+  fuel ▮▮▮▮▯ 3.79格  ammo 1  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: SHADOW→KUNLUN [WAIT_BURN]
+BARROW [DDG] BLU 🔥SIG
+
+  r=1.368DU  a=1.381  e=0.011  inc=0.3°  T=102s
+
+  fuel ▮▮▯▯▯ 1.87格  ammo 47  sys: PROP 100 / SENS 100 / WEPN 100 / CIC 100
+
+  intent: —
+昆仑 [CG] RED
+
+  r=1.345DU  a=1.346  e=0.004  inc=0.7°  T=98s
+
+  fuel ▮▮▮▮▯ 3.91格  ammo 1  sys: PROP 0 / SENS 0 / WEPN 0 / CIC 100
+
+  intent: —
+精卫 [DDG] RED
+
+  r=1.350DU  a=1.350  e=0.000  inc=0.0°  T=99s
+
+  fuel ▮▮▮▮▯ 3.73格  ammo 2  sys: PROP 0 / SENS 0 / WEPN 0 / CIC 100
+
+  intent: —
+
+── BLU CONTACT PICTURE (ROE: FREE) ──
+  TRK-1101 [CG] conf=1.00 FRESH  a=1.35 e=0.00 inc=0.7°
+  TRK-1102 [DDG] conf=1.00 FRESH  a=1.35 e=0.00 inc=0.0°
+
+── RED CONTACT PICTURE (ROE: FREE) ──
+  901号航迹 [DDG] conf=1.00 FRESH  a=1.38 e=0.01 inc=0.3°
+  902号航迹 [STA] conf=1.00 FRESH  a=1.35 e=0.00 inc=0.0°
+  903号航迹 [DDG] conf=1.00 FRESH  a=1.38 e=0.01 inc=0.7°
+
+── PAIRWISE (真值，仅调试终端可见) ──
+  KESTREL ↔ ARCLIGHT: d=0.114DU  relV=0.08
+  KESTREL ↔ BARROW: d=0.020DU  relV=0.01
+  KESTREL ↔ 昆仑: d=0.132DU  relV=0.10
+  KESTREL ↔ 精卫: d=0.001DU  relV=0.00
+  ARCLIGHT ↔ BARROW: d=0.120DU  relV=0.09
+  ARCLIGHT ↔ 昆仑: d=0.028DU  relV=0.02
+  ARCLIGHT ↔ 精卫: d=0.115DU  relV=0.08
+  BARROW ↔ 昆仑: d=0.141DU  relV=0.11
+  BARROW ↔ 精卫: d=0.020DU  relV=0.01
+  昆仑 ↔ 精卫: d=0.133DU  relV=0.10
+
+RESULT: BLU  @ T+10:56   STATE-HASH: d4bd500201b94b32
+PHASES: DEPLOY@T+00:00 → CONTACT@T+02:39 → ENGAGED@T+04:13 → RESOLVED@T+10:56
+
+══════════════════════════════════════════════════════════════════════════════
+COMBINED TRANSCRIPT (双终端对照)
+══════════════════════════════════════════════════════════════════════════════
+[BLU] T+00:00  ROE // ROE SET // WEAPONS TIGHT
+[RED] T+00:00  ROE // 交战规则设定 // 开火权限：自由开火
+[BLU] T+02:39  SENSOR // NEW CONTACT // TRK-1101 // CLASS CG // PASSIVE
+[BLU] T+02:39  FSM // PHASE → CONTACT // FIRST TRACK
+[RED] T+02:39  FSM // 阶段转换 → CONTACT // 首次接触
+[BLU] T+03:28  ROE // ROE SET // WEAPONS FREE
+[BLU] T+03:30  INTENT // BARROW // QUOTE INTERCEPT TRK-1101 // DV 1.52 GRID // TOF 00:44 // ARR REL 0.48 // EXP MED
+[BLU] T+03:35  SENSOR // TRK // BURN DETECTED // BARROW // DV EST 0.69 GRID // SIG 9s
+[RED] T+03:35  SENSOR // 侦获敌发动机点火 // 估算速度增量0.69格 // 信号窗口9秒
+[RED] T+03:35  SENSOR // 发现新接触 // 901号航迹 // 判型DDG // 主动辐射
+[RED] T+03:39  SENSOR // 发现新接触 // 902号航迹 // 判型STA // 被动侦获
+[RED] T+03:44  SENSOR // 901号航迹 // 目标熄火，航迹转入外推
+[RED] T+03:45  INTENT // 昆仑 // 决心草案 交会902号航迹 // 速度增量1.09格 // 耗时25秒 // 抵近相对速度0.40 // 暴露中
+[BLU] T+03:50  SENSOR // TRK // BURN DETECTED // HOSTILE // DV EST 0.41 GRID // SIG 5s
+[RED] T+03:50  SENSOR // 侦获昆仑发动机点火 // 估算速度增量0.41格 // 信号窗口5秒
+[BLU] T+03:51  INTENT // BARROW // SOLUTION STALE // TARGET MANEUVERED // RECOMPUTING
+[BLU] T+03:51  INTENT // BARROW // SOLUTION PENDING // TARGET BURN IN PROGRESS
+[BLU] T+03:56  INTENT // BARROW // QUOTE INTERCEPT TRK-1101 // DV 1.01 GRID // TOF 00:29 // ARR REL 0.47 // EXP LOW
+[BLU] T+04:01  SENSOR // TRK // BURN DETECTED // BARROW // DV EST 0.21 GRID // SIG 3s
+[RED] T+04:01  SENSOR // 侦获敌发动机点火 // 估算速度增量0.21格 // 信号窗口3秒
+[BLU] T+04:13  FSM // PHASE → ENGAGED // WEAPONS FREE IN EFFECT
+[BLU] T+04:13  WEAPONS // KESTREL // UNDER FIRE // HOSTILE FIRE
+[RED] T+04:13  FSM // 阶段转换 → ENGAGED // 交战开始
+[RED] T+04:13  WEAPONS // 昆仑 // 对902号航迹开火 // 相对速度0.40
+[BLU] T+04:14  WEAPONS // KESTREL // WEAPONS ON TRK-1101 // REL 0.40
+[RED] T+04:14  WEAPONS // 昆仑 // 遭敌火力打击
+[BLU] T+04:15  SENSOR // TRK // BURN DETECTED // HOSTILE // DV EST 0.69 GRID // SIG 9s
+[BLU] T+04:15  SENSOR // NEW CONTACT // TRK-1102 // CLASS DDG // PASSIVE
+[RED] T+04:15  SENSOR // 侦获昆仑发动机点火 // 估算速度增量0.69格 // 信号窗口9秒
+[RED] T+04:15  INTENT // 昆仑 // 意图完成
+[BLU] T+04:21  DAMAGE // KESTREL // DC REPORT // PROP DEGRADED
+[RED] T+04:22  DAMAGE // 昆仑 // 损管报告 // PROP系统效能减半
+[RED] T+04:26  WEAPONS // 昆仑 // 弹药告罄在即
+[BLU] T+04:31  SENSOR // TRK // BURN DETECTED // BARROW // DV EST 0.57 GRID // SIG 7s
+[BLU] T+04:31  INTENT // BARROW // INTENT COMPLETE
+[RED] T+04:31  SENSOR // 侦获敌发动机点火 // 估算速度增量0.57格 // 信号窗口7秒
+[RED] T+04:31  DAMAGE // 昆仑 // 损管报告 // PROP系统被摧毁
+[RED] T+04:32  INTENT // 精卫 // 决心草案 交会902号航迹 // 速度增量1.10格 // 耗时25秒 // 抵近相对速度0.49 // 暴露低
+[BLU] T+04:37  SENSOR // TRK // BURN DETECTED // HOSTILE // DV EST 0.26 GRID // SIG 3s
+[RED] T+04:37  SENSOR // 侦获精卫发动机点火 // 估算速度增量0.26格 // 信号窗口3秒
+[BLU] T+05:01  WEAPONS // KESTREL // UNDER FIRE // HOSTILE FIRE
+[RED] T+05:01  WEAPONS // 精卫 // 对902号航迹开火 // 相对速度0.48
+[BLU] T+05:02  SENSOR // TRK // BURN DETECTED // HOSTILE // DV EST 0.84 GRID // SIG 10s
+[BLU] T+05:02  WEAPONS // KESTREL // WEAPONS ON TRK-1102 // REL 0.00
+[RED] T+05:02  SENSOR // 侦获精卫发动机点火 // 估算速度增量0.84格 // 信号窗口10秒
+[RED] T+05:02  INTENT // 精卫 // 意图完成
+[RED] T+05:02  WEAPONS // 精卫 // 遭敌火力打击
+[BLU] T+05:09  DAMAGE // KESTREL // DC REPORT // CIC DEGRADED
+[RED] T+05:10  DAMAGE // 精卫 // 损管报告 // WEPN系统效能减半
+[RED] T+05:10  SENSOR // 901号航迹 // 目标熄火，航迹转入外推
+[RED] T+05:14  WEAPONS // 精卫 // 弹药告罄在即
+[RED] T+05:18  DAMAGE // 精卫 // 损管报告 // WEPN系统被摧毁
+[BLU] T+05:32  WEAPONS // KESTREL // WEAPONS ON TRK-1101 // REL 0.03
+[RED] T+05:32  WEAPONS // 昆仑 // 遭敌火力打击
+[RED] T+05:40  DAMAGE // 昆仑 // 损管报告 // WEPN系统效能减半
+[RED] T+05:48  DAMAGE // 昆仑 // 损管报告 // WEPN系统被摧毁
+[RED] T+08:31  SENSOR // 901号航迹 // 目标熄火，航迹转入外推
+[BLU] T+08:40  INTENT // ARCLIGHT // QUOTE INTERCEPT TRK-1101 // DV 1.21 GRID // TOF 01:55 // ARR REL 0.41 // EXP MED
+[RED] T+08:40  INTENT // 精卫 // 决心草案 交会902号航迹 // 速度增量0.17格 // 耗时44秒 // 抵近相对速度0.05 // 暴露低
+[BLU] T+08:45  SENSOR // TRK // BURN DETECTED // ARCLIGHT // DV EST 0.50 GRID // SIG 6s
+[BLU] T+08:45  SENSOR // TRK // BURN DETECTED // HOSTILE // DV EST 0.09 GRID // SIG 2s
+[RED] T+08:45  SENSOR // 侦获敌发动机点火 // 估算速度增量0.50格 // 信号窗口6秒
+[RED] T+08:45  SENSOR // 发现新接触 // 903号航迹 // 判型DDG // 主动辐射
+[RED] T+08:45  SENSOR // 侦获精卫发动机点火 // 估算速度增量0.09格 // 信号窗口2秒
+[RED] T+08:50  昆仑 // 意图驳回 // 推进不可用或推进剂耗尽
+[RED] T+08:52  SENSOR // 903号航迹 // 目标熄火，航迹转入外推
+[BLU] T+09:05  INTENT // BARROW // QUOTE INTERCEPT TRK-1102 // DV 1.61 GRID // TOF 01:33 // ARR REL 0.63 // EXP MED
+[BLU] T+09:10  SENSOR // TRK // BURN DETECTED // BARROW // DV EST 0.52 GRID // SIG 7s
+[RED] T+09:10  SENSOR // 侦获敌发动机点火 // 估算速度增量0.52格 // 信号窗口7秒
+[RED] T+09:17  SENSOR // 901号航迹 // 目标熄火，航迹转入外推
+[BLU] T+09:18  WEAPONS // KESTREL // WEAPONS ON TRK-1102 // REL 0.06
+[RED] T+09:18  WEAPONS // 精卫 // 遭敌火力打击
+[RED] T+09:26  DAMAGE // 精卫 // 损管报告 // SENS系统效能减半
+[BLU] T+09:29  SENSOR // TRK // BURN DETECTED // HOSTILE // DV EST 0.08 GRID // SIG 2s
+[RED] T+09:29  SENSOR // 侦获精卫发动机点火 // 估算速度增量0.08格 // 信号窗口2秒
+[RED] T+09:29  INTENT // 精卫 // 意图完成
+[BLU] T+09:30  INTENT // BARROW // SOLUTION STALE // TARGET MANEUVERED // RECOMPUTING
+[BLU] T+09:30  INTENT // BARROW // SOLUTION PENDING // TARGET BURN IN PROGRESS
+[BLU] T+09:32  INTENT // BARROW // QUOTE INTERCEPT TRK-1102 // DV 1.14 GRID // TOF 01:11 // ARR REL 0.63 // EXP LOW
+[RED] T+09:35  DAMAGE // 精卫 // 损管报告 // SENS系统被摧毁
+[BLU] T+09:37  SENSOR // TRK // BURN DETECTED // BARROW // DV EST 0.05 GRID // SIG 2s
+[RED] T+09:37  SENSOR // 侦获敌发动机点火 // 估算速度增量0.05格 // 信号窗口2秒
+[RED] T+09:39  SENSOR // 901号航迹 // 目标熄火，航迹转入外推
+[BLU] T+10:39  WEAPONS // ARCLIGHT // WEAPONS ON TRK-1101 // REL 0.42
+[RED] T+10:39  WEAPONS // 昆仑 // 遭敌火力打击
+[BLU] T+10:41  SENSOR // TRK // BURN DETECTED // ARCLIGHT // DV EST 0.71 GRID // SIG 9s
+[BLU] T+10:41  INTENT // ARCLIGHT // INTENT COMPLETE
+[RED] T+10:41  SENSOR // 侦获敌发动机点火 // 估算速度增量0.71格 // 信号窗口9秒
+[RED] T+10:43  DAMAGE // 昆仑 // 损管报告 // SENS系统效能减半
+[RED] T+10:45  昆仑 // 意图驳回 // 推进不可用或推进剂耗尽
+[BLU] T+10:47  WEAPONS // BARROW // WEAPONS ON TRK-1102 // REL 0.63
+[RED] T+10:47  DAMAGE // 昆仑 // 损管报告 // SENS系统被摧毁
+[RED] T+10:47  WEAPONS // 精卫 // 遭敌火力打击
+[BLU] T+10:48  SENSOR // TRK // BURN DETECTED // BARROW // DV EST 1.08 GRID // SIG 14s
+[BLU] T+10:48  INTENT // BARROW // INTENT COMPLETE
+[RED] T+10:48  SENSOR // 侦获敌发动机点火 // 估算速度增量1.08格 // 信号窗口14秒
+[RED] T+10:51  DAMAGE // 精卫 // 损管报告 // PROP系统效能减半
+[BLU] T+10:55  INTENT // ARCLIGHT // SHADOW TRIM // DV 0.13 GRID
+[BLU] T+10:56  FSM // PHASE → RESOLVED
+[BLU] T+10:56  END // ALL RED UNITS NEUTRALIZED // BLU VICTORY
+[RED] T+10:56  DAMAGE // 精卫 // 损管报告 // PROP系统被摧毁
+[RED] T+10:56  DAMAGE // 精卫 // 丧失机动能力，转入漂流
+[RED] T+10:56  FSM // 阶段转换 → RESOLVED
+[RED] T+10:56  END // 红方编队全部丧失战斗力 // 蓝方守成
+
+战斗记录已保存: battle_v0.0.1.json  (hash d4bd500201b94b32)
+可视化回放已导出: replay_data.js  (328 帧 / 104 事件)

@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ORBITAL COMMAND // TACTICAL DISPLAY DEMO</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070C14; --panel:rgba(10,18,32,.92); --line:#1E2E44; --line2:#2C4258;
+  --txt:#C8D8E8; --dim:#5E7186; --dimmer:#3A4A5E;
+  --cyan:#6FC3E0; --amber:#FFB454; --red:#FF5A44; --green:#7FE0B0;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%; overflow:hidden; background:var(--bg);
+  font-family:'IBM Plex Mono',monospace; color:var(--txt); font-size:11px;}
+body{display:grid; grid-template-rows:38px 1fr auto;}
+
+/* ══ TOP BAR ══ */
+#topbar{display:flex; align-items:stretch; border-bottom:1px solid var(--line);
+  background:var(--panel); user-select:none;}
+.tb-cell{display:flex; align-items:center; gap:8px; padding:0 14px;
+  border-right:1px solid var(--line); white-space:nowrap;}
+.tb-cell.grow{flex:1; border-right:none;}
+.tb-label{color:var(--dim); font-size:9px; letter-spacing:.15em;}
+#clock{font-size:14px; font-weight:600; color:var(--cyan); letter-spacing:.1em;}
+#clock .colon{animation:blink 1.2s steps(1) infinite;}
+@keyframes blink{50%{opacity:.15}}
+.tb-val{color:var(--txt); font-weight:500;}
+.tb-val.amber{color:var(--amber);}
+.crt-btn{cursor:pointer; color:var(--dim); border:1px solid var(--line2);
+  padding:2px 8px; font-size:9px; letter-spacing:.12em;}
+.crt-btn:hover{color:var(--amber); border-color:var(--amber);}
+
+/* ══ MAIN ══ */
+#main{display:grid; grid-template-columns:1fr 330px; min-height:0;}
+#viewport{position:relative; overflow:hidden; background:#05080E;}
+#viewport canvas{display:block;}
+
+#bookmarks{position:absolute; top:10px; left:10px; display:flex; gap:6px; z-index:20;}
+.bm{cursor:pointer; background:rgba(10,18,32,.85); border:1px solid var(--line2);
+  color:var(--dim); padding:4px 10px; font-size:9px; letter-spacing:.12em;}
+.bm:hover{color:var(--cyan); border-color:var(--cyan);}
+.bm b{color:var(--amber); font-weight:600; margin-right:5px;}
+
+#minimap{position:absolute; right:10px; bottom:10px; width:170px; height:170px;
+  border:1px solid var(--line2); background:rgba(7,12,20,.9); z-index:20;}
+#mm-title{position:absolute; right:10px; bottom:182px; z-index:21; font-size:8px;
+  color:var(--dimmer); letter-spacing:.2em;}
+
+#labels{position:absolute; inset:0; pointer-events:none; z-index:10; overflow:hidden;}
+.lbl{position:absolute; transform:translate(-50%,0); font-size:9px;
+  letter-spacing:.12em; white-space:nowrap; color:var(--dim);}
+.lbl.friendly{color:var(--cyan);}
+.lbl.hostile{color:var(--red);}
+.lbl.body{color:var(--dim); font-size:10px;}
+
+/* ══ UNIT CARD ══ */
+#unitcard{position:absolute; left:10px; bottom:10px; width:250px; z-index:25;
+  background:var(--panel); border:1px solid var(--line2); display:none;}
+#unitcard.show{display:block;}
+.uc-head{padding:6px 10px; border-bottom:1px solid var(--line);
+  display:flex; justify-content:space-between; align-items:center;}
+.uc-name{font-weight:600; color:var(--cyan); font-size:12px; letter-spacing:.08em;}
+.uc-name.hostile{color:var(--red);}
+.uc-class{color:var(--dim); font-size:9px;}
+.uc-body{padding:8px 10px; display:grid; grid-template-columns:auto 1fr; gap:5px 12px;}
+.uc-k{color:var(--dim); font-size:9px; letter-spacing:.1em; align-self:center;}
+.uc-v{font-size:10px;}
+.pips{letter-spacing:2px; color:var(--cyan); font-size:11px;}
+.pips .off{color:var(--dimmer);}
+.uc-v.warn{color:var(--amber);}
+
+/* ══ RIGHT COLUMN ══ */
+#rightcol{display:grid; grid-template-rows:1fr auto; border-left:1px solid var(--line);
+  background:var(--panel); min-height:0;}
+.panel-head{padding:6px 10px; border-bottom:1px solid var(--line);
+  color:var(--dim); font-size:9px; letter-spacing:.2em; display:flex;
+  justify-content:space-between;}
+#telegram{overflow-y:auto; padding:8px 10px; font-size:10.5px; line-height:1.9;
+  min-height:0;}
+#telegram::-webkit-scrollbar{width:4px;}
+#telegram::-webkit-scrollbar-thumb{background:var(--line2);}
+.tg{white-space:pre-wrap; word-break:break-all;}
+.tg .ts{color:var(--dimmer); margin-right:6px;}
+.tg .src{color:var(--cyan); font-weight:500;}
+.tg .src.hq{color:var(--amber);}
+.tg .src.alert{color:var(--red);}
+.tg .cursor{display:inline-block; width:6px; background:var(--cyan);
+  animation:blink .7s steps(1) infinite;}
+#contacts{border-top:1px solid var(--line);}
+.crow{padding:6px 10px; border-bottom:1px solid var(--line); cursor:pointer;
+  display:flex; gap:10px; align-items:center;}
+.crow:hover{background:rgba(111,195,224,.06);}
+.crow.sel{background:rgba(255,90,68,.08); box-shadow:inset 2px 0 0 var(--red);}
+.cid{font-weight:600; width:64px;}
+.crow.hostile .cid{color:var(--red);}
+.crow.cold .cid{color:var(--dim);}
+.cinfo{color:var(--dim); font-size:9px; line-height:1.5;}
+
+/* ══ BOTTOM BAR ══ */
+#bottombar{display:flex; border-top:1px solid var(--line); background:var(--panel);
+  min-height:64px;}
+#roe{padding:8px 14px; border-right:1px solid var(--line); display:grid;
+  grid-template-columns:1fr 1fr; gap:6px 20px; align-content:center; width:380px;}
+.roe-title{grid-column:1/-1; color:var(--dim); font-size:8px; letter-spacing:.25em;}
+.sw{display:flex; align-items:center; gap:8px; cursor:pointer; user-select:none;}
+.sw-lamp{width:7px; height:7px; border-radius:50%; background:var(--dimmer); flex:none;}
+.sw.on .sw-lamp{background:var(--green); box-shadow:0 0 6px var(--green);}
+.sw.on.danger .sw-lamp{background:var(--red); box-shadow:0 0 8px var(--red);
+  animation:blink 1s steps(1) infinite;}
+.sw-track{width:26px; height:12px; border:1px solid var(--line2); position:relative; flex:none;}
+.sw-knob{position:absolute; top:1px; left:1px; width:10px; height:8px;
+  background:var(--dim); transition:left .08s steps(2);}
+.sw.on .sw-knob{left:13px; background:var(--txt);}
+.sw-name{font-size:9px; letter-spacing:.1em; color:var(--dim);}
+.sw.on .sw-name{color:var(--txt);}
+.sw-state{font-size:9px; color:var(--dimmer); margin-left:auto;}
+.sw.on .sw-state{color:var(--amber);}
+
+#commanddeck{flex:1; display:flex; align-items:center; padding:8px 16px; gap:20px;}
+#cd-empty{color:var(--dimmer); font-size:10px; letter-spacing:.15em;}
+#cd-active{display:none; flex:1; align-items:center; gap:20px;}
+#commanddeck.on #cd-empty{display:none;}
+#commanddeck.on #cd-active{display:flex;}
+#intentbar{display:flex; flex-direction:column; gap:4px;}
+.ib-row{display:flex; gap:4px;}
+.ibtn{cursor:pointer; border:1px solid var(--line2); background:transparent;
+  color:var(--dim); font-family:inherit; font-size:9px; letter-spacing:.12em;
+  padding:5px 10px;}
+.ibtn:hover{color:var(--txt); border-color:var(--txt);}
+.ibtn.sel{color:var(--amber); border-color:var(--amber);
+  background:rgba(255,180,84,.07);}
+#quote{display:none; align-items:center; gap:0; flex:1;}
+#quote.show{display:flex;}
+.q-stats{display:flex; gap:1px; background:var(--line); border:1px solid var(--line);}
+.q-cell{background:var(--panel); padding:6px 14px; min-width:104px;}
+.q-k{color:var(--dim); font-size:8px; letter-spacing:.15em; margin-bottom:3px;}
+.q-v{font-size:15px; font-weight:600; color:var(--cyan); letter-spacing:.03em;}
+.q-v .off{color:var(--dimmer);}
+.q-v.warn{color:var(--amber);}
+#q-note{color:var(--red); font-size:9px; margin-top:4px; height:10px; letter-spacing:.1em;}
+#q-slider-col{padding:0 18px; width:190px;}
+#q-slider{width:100%; -webkit-appearance:none; height:2px; background:var(--line2);
+  outline:none; margin:8px 0 4px;}
+#q-slider::-webkit-slider-thumb{-webkit-appearance:none; width:10px; height:16px;
+  background:var(--amber); cursor:pointer;}
+.q-sl-labels{display:flex; justify-content:space-between; font-size:8px;
+  color:var(--dim); letter-spacing:.1em;}
+#q-actions{display:flex; flex-direction:column; gap:5px;}
+.qbtn{cursor:pointer; font-family:inherit; font-size:10px; letter-spacing:.15em;
+  padding:7px 18px; background:transparent;}
+#q-confirm{border:1px solid var(--amber); color:var(--amber);}
+#q-confirm:hover{background:rgba(255,180,84,.12);}
+#q-cancel{border:1px solid var(--line2); color:var(--dim); padding:5px 18px;
+  font-size:8px;}
+
+/* ══ CRT OVERLAY ══ */
+#crt-scan{position:fixed; inset:0; pointer-events:none; z-index:90;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 1px, transparent 1px 3px);}
+#crt-vig{position:fixed; inset:0; pointer-events:none; z-index:91;
+  background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.42) 100%);}
+body.nocrt #crt-scan, body.nocrt #crt-vig{display:none;}
+#topbar,#rightcol,#bottombar,#unitcard{text-shadow:0 0 5px rgba(200,216,232,.18);}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="tb-cell"><span class="tb-label">MISSION ELAPSED</span>
+    <span id="clock">T+01:46<span class="colon">:</span>22</span></div>
+  <div class="tb-cell"><span class="tb-label">CMD LINK</span>
+    <span class="tb-val" id="cmdlink">T+00:03 CYCLIC</span></div>
+  <div class="tb-cell"><span class="tb-label">THEATER PRIORITY</span>
+    <span class="tb-val amber">742 PTS</span></div>
+  <div class="tb-cell"><span class="tb-label">FLEET</span>
+    <span class="tb-val">HULLS 6 // TANKAGE 61%</span></div>
+  <div class="tb-cell grow" style="justify-content:flex-end; gap:10px;">
+    <span class="tb-label">TERRA DEFENSE SECTOR // DISPLAY REV.C</span>
+    <span class="crt-btn" id="crt-toggle">CRT: ON</span>
+  </div>
+</div>
+
+<div id="main">
+  <div id="viewport">
+    <div id="bookmarks">
+      <span class="bm" data-view="sys"><b>1</b>SYSTEM</span>
+      <span class="bm" data-view="home"><b>2</b>HOMEWORLD</span>
+      <span class="bm" data-view="trk"><b>3</b>TRK-1147</span>
+    </div>
+    <div id="labels"></div>
+    <div id="mm-title">ECLIPTIC REF // TOP-DOWN</div>
+    <canvas id="minimap" width="170" height="170"></canvas>
+    <div id="unitcard">
+      <div class="uc-head"><span class="uc-name" id="uc-name">—</span>
+        <span class="uc-class" id="uc-class">—</span></div>
+      <div class="uc-body" id="uc-body"></div>
+    </div>
+  </div>
+
+  <div id="rightcol">
+    <div style="display:flex;flex-direction:column;min-height:0;">
+      <div class="panel-head"><span>▸ TACTICAL MESSAGE FEED</span><span>CH-04</span></div>
+      <div id="telegram"></div>
+    </div>
+    <div id="contacts">
+      <div class="panel-head"><span>▸ TRACK FILE</span><span>2 ACTIVE</span></div>
+      <div class="crow hostile" data-contact="trk1147">
+        <span class="cid">TRK 1147</span>
+        <span class="cinfo">CLASS: UNKNOWN // HOSTILE ACT<br>LAST BURN T+01:41:56 // DV EST 340 M/S</span>
+      </div>
+      <div class="crow cold" data-contact="trk1151">
+        <span class="cid">TRK 1151</span>
+        <span class="cinfo">COLD TRACK // DRIFTING IN BELT<br>NO EMISSIONS 40+ MIN</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="bottombar">
+  <div id="roe">
+    <div class="roe-title">RULES OF ENGAGEMENT // THEATER-WIDE</div>
+    <div class="sw danger" data-roe="WEAPONS" data-on="FREE" data-off="HOLD">
+      <span class="sw-lamp"></span><span class="sw-track"><span class="sw-knob"></span></span>
+      <span class="sw-name">WEAPONS</span><span class="sw-state">HOLD</span></div>
+    <div class="sw" data-roe="PURSUIT" data-on="AUTH" data-off="DENIED">
+      <span class="sw-lamp"></span><span class="sw-track"><span class="sw-knob"></span></span>
+      <span class="sw-name">PURSUIT</span><span class="sw-state">DENIED</span></div>
+    <div class="sw on" data-roe="EMCON" data-on="ACTIVE" data-off="SILENT">
+      <span class="sw-lamp"></span><span class="sw-track"><span class="sw-knob"></span></span>
+      <span class="sw-name">EMISSIONS</span><span class="sw-state">ACTIVE</span></div>
+    <div class="sw on" data-roe="AUTO-EVADE" data-on="ON" data-off="OFF">
+      <span class="sw-lamp"></span><span class="sw-track"><span class="sw-knob"></span></span>
+      <span class="sw-name">AUTO-EVADE</span><span class="sw-state">ON</span></div>
+  </div>
+  <div id="commanddeck">
+    <span id="cd-empty">NO FORMATION SELECTED // CLICK A FRIENDLY TRACK TO ISSUE INTENT</span>
+    <div id="cd-active">
+      <div id="intentbar">
+        <div class="ib-row">
+          <button class="ibtn" data-intent="INTERCEPT">INTERCEPT</button>
+          <button class="ibtn" data-intent="RENDEZVOUS">RENDEZVOUS</button>
+          <button class="ibtn" data-intent="HOLD ORBIT">HOLD ORBIT</button>
+        </div>
+        <div class="ib-row">
+          <button class="ibtn" data-intent="TRANSFER">TRANSFER</button>
+          <button class="ibtn" data-intent="PLANE CHANGE">PLANE CHANGE</button>
+          <button class="ibtn" data-intent="SILENT DRIFT">SILENT DRIFT</button>
+        </div>
+      </div>
+      <div id="quote">
+        <div>
+          <div class="q-stats">
+            <div class="q-cell"><div class="q-k">ΔV COMMIT</div>
+              <div class="q-v" id="q-dv">▮▮▯▯▯</div></div>
+            <div class="q-cell"><div class="q-k">TIME TO INTCP</div>
+              <div class="q-v" id="q-time">—</div></div>
+            <div class="q-cell"><div class="q-k">EXPOSURE</div>
+              <div class="q-v" id="q-exp">—</div></div>
+            <div class="q-cell"><div class="q-k">ARR REL VEL</div>
+              <div class="q-v" id="q-vel">—</div></div>
+          </div>
+          <div id="q-note"></div>
+        </div>
+        <div id="q-slider-col">
+          <div class="q-sl-labels"><span>◂ ECONOMICAL</span><span>AGGRESSIVE ▸</span></div>
+          <input type="range" id="q-slider" min="0" max="4" step="1" value="2">
+          <div class="q-sl-labels" style="justify-content:center;"><span id="q-mode">BALANCED</span></div>
+        </div>
+        <div id="q-actions">
+          <button class="qbtn" id="q-confirm">CONFIRM ▸</button>
+          <button class="qbtn" id="q-cancel">CANCEL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="crt-scan"></div><div id="crt-vig"></div>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+"three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const COL={cyan:0x6FC3E0, cyanDim:0x3A6A80, amber:0xFFB454, red:0xFF5A44,
+  dim:0x5E7186, grid:0x12233A, belt:0x8A7A5A};
+
+/* ── renderer / scene ── */
+const vp=document.getElementById('viewport');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setClearColor(0x05080E);
+vp.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(50,1,.1,1000);
+camera.position.set(0,34,46);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=.08;
+controls.minDistance=4; controls.maxDistance=120;
+
+function resize(){const w=vp.clientWidth,h=vp.clientHeight;
+  renderer.setSize(w,h); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  camera.aspect=w/h; camera.updateProjectionMatrix();}
+addEventListener('resize',resize);
+
+/* stars */
+{const g=new THREE.BufferGeometry(),p=[];
+for(let i=0;i<1400;i++){const r=120+Math.random()*160,t=Math.random()*Math.PI*2,
+  ph=Math.acos(2*Math.random()-1);
+  p.push(r*Math.sin(ph)*Math.cos(t),r*Math.cos(ph)*.6,r*Math.sin(ph)*Math.sin(t));}
+g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x3A4E66,size:.5})));}
+scene.add(new THREE.PolarGridHelper(20,12,6,64,0x18304A,0x0D1A2C));
+
+/* ── helpers ── */
+function orbitLine({a,e=0,th0=0,th1=Math.PI*2,color,dashed=false,opacity=1,inc=0,node=0}){
+  const pts=[],N=160;
+  for(let i=0;i<=N;i++){const th=th0+(th1-th0)*i/N;
+    const r=a*(1-e*e)/(1+e*Math.cos(th));
+    pts.push(new THREE.Vector3(r*Math.cos(th),0,r*Math.sin(th)));}
+  const g=new THREE.BufferGeometry().setFromPoints(pts);
+  const m=dashed?new THREE.LineDashedMaterial({color,dashSize:.35,gapSize:.25,transparent:true,opacity})
+                 :new THREE.LineBasicMaterial({color,transparent:true,opacity});
+  const l=new THREE.Line(g,m); if(dashed)l.computeLineDistances();
+  l.rotation.order='YXZ'; l.rotation.y=node; l.rotation.x=inc;
+  scene.add(l); return l;}
+function orbPos(a,e,th,inc,node){
+  const r=a*(1-e*e)/(1+e*Math.cos(th));
+  return new THREE.Vector3(r*Math.cos(th),0,r*Math.sin(th))
+    .applyEuler(new THREE.Euler(inc,node,0,'YXZ'));}
+function circleCanvas(sz,fn){const c=document.createElement('canvas');
+  c.width=c.height=sz; fn(c.getContext('2d'),sz); 
+  const t=new THREE.CanvasTexture(c); return t;}
+function makeSprite(tex,scale=1){const s=new THREE.Sprite(
+  new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));
+  s.renderOrder=99; s.userData.baseScale=scale; scene.add(s); return s;}
+
+/* unit symbol: NATO-style box + diagonal + fuel pips + ammo dots + emcon lamp */
+function unitSymbol({color,badge,emcon=true,damaged=false,unknown=false}){
+  return circleCanvas(160,(x,s)=>{
+    const css=c=>c; const col='#'+color.toString(16).padStart(6,'0');
+    x.strokeStyle=col; x.fillStyle=col; x.lineWidth=5;
+    if(unknown){ // diamond + ?
+      x.beginPath(); x.moveTo(s/2,s*.18); x.lineTo(s*.82,s/2);
+      x.lineTo(s/2,s*.82); x.lineTo(s*.18,s/2); x.closePath(); x.stroke();
+      x.font='bold 52px IBM Plex Mono'; x.textAlign='center';
+      x.textBaseline='middle'; x.fillText('?',s/2,s/2+2); return;}
+    const bx=s*.22,by=s*.32,bw=s*.56,bh=s*.38;
+    x.strokeRect(bx,by,bw,bh);
+    x.beginPath(); x.moveTo(bx,by+bh); x.lineTo(bx+bw,by); x.stroke(); // diagonal
+    for(let i=0;i<4;i++) x.fillRect(bx+4+i*13,by-14,8,5);          // fuel pips
+    for(let i=0;i<3;i++){x.beginPath();x.arc(bx+bw+10,by+8+i*12,3.5,0,7);x.fill();} // ammo
+    x.fillStyle=emcon?'#7FE0B0':'#2A3A4A';                            // emcon lamp
+    x.beginPath(); x.arc(bx-10,by+8,4.5,0,7); x.fill();
+    if(damaged){x.fillStyle='#FFB454'; x.beginPath();
+      x.moveTo(s/2-9,by+bh+16); x.lineTo(s/2+9,by+bh+16); x.lineTo(s/2,by+bh+2);
+      x.closePath(); x.fill();}
+    if(badge){x.fillStyle=col; x.font='bold 34px IBM Plex Mono';
+      x.textAlign='left'; x.fillText(badge,bx+bw+6,by-2);}
+  });}
+
+/* ── bodies ── */
+const planetTex=circleCanvas(256,(x,s)=>{
+  x.fillStyle='#0B1522'; x.beginPath(); x.arc(s/2,s/2,s*.42,0,7); x.fill();
+  const g=x.createLinearGradient(0,0,s,0);
+  g.addColorStop(.45,'#33506E'); g.addColorStop(.52,'#0B1522');
+  x.fillStyle=g; x.beginPath(); x.arc(s/2,s/2,s*.42,0,7); x.fill();
+  x.strokeStyle='#6FC3E0'; x.lineWidth=2; x.globalAlpha=.7;
+  x.beginPath(); x.arc(s/2,s/2,s*.42,0,7); x.stroke();});
+makeSprite(planetTex,2.1);
+orbitLine({a:1.6,color:COL.cyanDim,opacity:.28});           // LEO band
+orbitLine({a:2.6,color:COL.cyanDim,opacity:.22});           // high orbit band
+orbitLine({a:3.6,color:COL.cyanDim,opacity:.10});           // gravity contour
+orbitLine({a:4.8,color:COL.cyanDim,opacity:.08});
+
+orbitLine({a:9,inc:.09,color:COL.dim,opacity:.3,dashed:true}); // moon orbit
+const moonPos=orbPos(9,0,3.5,.09,0);
+makeSprite(circleCanvas(128,(x,s)=>{x.fillStyle='#26313E';
+  x.beginPath();x.arc(s/2,s/2,s*.3,0,7);x.fill();
+  x.strokeStyle='#5E7186';x.lineWidth=2;x.stroke();}),.8).position.copy(moonPos);
+
+/* lagrange diamonds */
+function diamond(colr){return circleCanvas(64,(x,s)=>{x.strokeStyle=colr;
+  x.lineWidth=3;x.beginPath();x.moveTo(s/2,8);x.lineTo(s-8,s/2);
+  x.lineTo(s/2,s-8);x.lineTo(8,s/2);x.closePath();x.stroke();});}
+const l4=orbPos(9,0,3.5+Math.PI/3,.09,0), l5=orbPos(9,0,3.5-Math.PI/3,.09,0);
+makeSprite(diamond('#8A7A5A'),.5).position.copy(l4);
+makeSprite(diamond('#8A7A5A'),.5).position.copy(l5);
+
+/* debris belt */
+{const g=new THREE.BufferGeometry(),p=[];
+for(let i=0;i<900;i++){const r=14+Math.random()*3,t=Math.random()*Math.PI*2;
+  p.push(r*Math.cos(t),(Math.random()-.5)*.5,r*Math.sin(t));}
+g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:COL.belt,size:.07,transparent:true,opacity:.55})));}
+
+/* ── tracks & units ── */
+// DESRON-7 : high orbit, silent
+orbitLine({a:2.6,th0:-1.2,th1:2.2,color:COL.cyan,opacity:.85});
+orbitLine({a:2.6,th0:2.2,th1:3.6,color:COL.cyan,opacity:.3,dashed:true});
+const desronPos=orbPos(2.6,0,0.6,0,0);
+const desron=makeSprite(unitSymbol({color:COL.cyan,badge:'2',emcon:false}),1);
+desron.position.copy(desronPos); desron.userData.id='desron';
+
+// CGN group : inclined orbit
+orbitLine({a:4.5,inc:.44,node:.7,th0:2.2,th1:6.0,color:COL.cyan,opacity:.85});
+orbitLine({a:4.5,inc:.44,node:.7,th0:0,th1:2.2,color:COL.cyan,opacity:.3,dashed:true});
+const cgnPos=orbPos(4.5,0,4.3,.44,.7);
+const cgn=makeSprite(unitSymbol({color:COL.cyan,badge:'2',emcon:true,damaged:true}),1);
+cgn.position.copy(cgnPos); cgn.userData.id='cgn';
+
+// TRK 1147 : hostile ghost, dashed + error ellipsoid
+const G={a:16,e:.75,inc:1.05,node:.5};
+orbitLine({...G,th0:-1.7,th1:2.5,color:COL.red,opacity:.55,dashed:true});
+const ghostPos=orbPos(G.a,G.e,0.95,G.inc,G.node);
+const ell=new THREE.LineSegments(
+  new THREE.WireframeGeometry(new THREE.SphereGeometry(1,10,7)),
+  new THREE.LineBasicMaterial({color:COL.red,transparent:true,opacity:.32}));
+ell.scale.set(1.5,.6,.9); ell.position.copy(ghostPos); scene.add(ell);
+const trkSpr=makeSprite(unitSymbol({color:COL.red,unknown:true}),.9);
+trkSpr.position.copy(ghostPos); trkSpr.userData.id='trk1147';
+
+// TRK 1151 : cold track in belt
+orbitLine({a:15.5,th0:1.6,th1:2.9,color:COL.dim,opacity:.4,dashed:true});
+const coldPos=orbPos(15.5,0,2.2,0,0);
+const coldSpr=makeSprite(unitSymbol({color:0x5E7186,unknown:true}),.7);
+coldSpr.position.copy(coldPos); coldSpr.userData.id='trk1151';
+
+/* intercept preview (hidden until confirm) */
+let interceptLine=null;
+
+/* ── labels ── */
+const labelDefs=[
+  {p:new THREE.Vector3(0,-1.6,0),t:'TERRA',c:'body'},
+  {p:moonPos.clone().add(new THREE.Vector3(0,-.7,0)),t:'LUNA',c:'body'},
+  {p:l4.clone(),t:'L4',c:'body'},{p:l5.clone(),t:'L5',c:'body'},
+  {p:desronPos.clone().add(new THREE.Vector3(0,-.55,0)),t:'DESRON-7',c:'friendly'},
+  {p:cgnPos.clone().add(new THREE.Vector3(0,-.55,0)),t:'CGN-41 GROUP',c:'friendly'},
+  {p:ghostPos.clone().add(new THREE.Vector3(0,-1.1,0)),t:'TRK 1147 // HOSTILE ACT',c:'hostile'},
+  {p:coldPos.clone().add(new THREE.Vector3(0,-.8,0)),t:'TRK 1151 // COLD',c:''},
+];
+const labelBox=document.getElementById('labels');
+const labels=labelDefs.map(d=>{const el=document.createElement('div');
+  el.className='lbl '+d.c; el.textContent=d.t; labelBox.appendChild(el);
+  return{d,el};});
+
+/* ── telegraph ── */
+const tgBox=document.getElementById('telegram');
+const seed=[
+ ['T+01:38:12','SYS','SENSOR NET SYNC COMPLETE // 3 TRACKS ACTIVE',''],
+ ['T+01:41:56','TRK 1147','BURN DETECTED // DV EST 340 M/S','alert'],
+ ['T+01:42:07','TRK 1147','CLASS PENDING // TRAJECTORY INBOUND HOMEWARD','alert'],
+ ['T+01:42:31','CAG','TRK 1147 RULED HOSTILE ACT // WEAPONS HOLD REMAINS',''],
+ ['T+01:44:02','HQ','REINFORCEMENT APPROVED // DDG-121 ETA T+06:40 // INS HIGH ORB 32°','hq'],
+ ['T+01:45:20','AOR-2','TANKAGE 61% // NEXT TRANSFER WINDOW T+00:22',''],
+ ['T+01:46:01','DESRON-7','EMCON SILENT // DRIFT STABLE',''],
+];
+function tgHTML(ts,src,msg,cls){const d=document.createElement('div');d.className='tg';
+  d.innerHTML=`<span class="ts">${ts}</span><span class="src ${cls}">${src}</span> // <span class="msg"></span>`;
+  tgBox.appendChild(d); return d.querySelector('.msg');}
+for(const [ts,src,msg,cls] of seed) tgHTML(ts,src,msg,cls).textContent=msg;
+tgBox.scrollTop=1e6;
+function teletype(src,msg,cls=''){ // appends with typewriter
+  const ts='T+01:46:'+String(22+Math.floor(Math.random()*30)).padStart(2,'0');
+  const target=tgHTML(ts,src,msg,cls); let i=0;
+  const cur=document.createElement('span'); cur.className='cursor'; cur.innerHTML='&nbsp;';
+  target.after(cur);
+  const iv=setInterval(()=>{target.textContent=msg.slice(0,++i);
+    tgBox.scrollTop=1e6;
+    if(i>=msg.length){clearInterval(iv);cur.remove();}},14);
+  while(tgBox.children.length>60) tgBox.firstChild.remove();}
+
+/* ── audio blips ── */
+let AC=null;
+function blip(f=880,d=.05,g=.04){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),v=AC.createGain();
+  o.type='square'; o.frequency.value=f; v.gain.value=g;
+  o.connect(v); v.connect(AC.destination); o.start();
+  v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);
+  o.stop(AC.currentTime+d);}catch(e){}}
+
+/* ── state & data ── */
+const UNITS={
+ desron:{name:'DDG-113 VANDEGRIFT',cls:'DESRON-7 // 2× DDG',fuel:4,ammo:'VLS 32/48',
+   dmg:'NOMINAL',intent:'HOLD HIGH ORBIT // EMCON SILENT',link:'T+00:03 CYCLIC'},
+ cgn:{name:'CGN-41 ARKANSAS',cls:'CGN + AOR-2 // 2 HULLS',fuel:3,ammo:'VLS 51/64',
+   dmg:'PORT SENSOR ARRAY OFFLINE',intent:'HOLD INCLINED ORB 25°',link:'T+00:05 CYCLIC',warn:true},
+ trk1147:{name:'TRK 1147',cls:'UNCLASSIFIED // HOSTILE ACT',hostile:true,
+   rows:[['LAST BURN','T+01:41:56'],['DV EST','340 M/S'],
+   ['TRAJECTORY','INBOUND // BELT ORIGIN'],['ERROR ELLIPSE','GROWING // 1.5 × 0.9']],
+   link:'—'},
+ trk1151:{name:'TRK 1151',cls:'COLD TRACK // UNCLASSIFIED',hostile:true,
+   rows:[['EMISSIONS','NONE 40+ MIN'],['DRIFT','STABLE IN BELT'],
+   ['CLASS','UNKNOWN // POSSIBLE DECOY'],['ERROR ELLIPSE','STATIC']],
+   link:'—'}};
+let selected=null, currentIntent=null;
+
+const uc=document.getElementById('unitcard');
+function selectUnit(id){
+  selected=id; const u=UNITS[id];
+  document.getElementById('uc-name').textContent=u.name;
+  document.getElementById('uc-name').className='uc-name'+(u.hostile?' hostile':'');
+  document.getElementById('uc-class').textContent=u.cls;
+  const b=document.getElementById('uc-body'); b.innerHTML='';
+  const row=(k,v,cls='')=>{b.insertAdjacentHTML('beforeend',
+    `<span class="uc-k">${k}</span><span class="uc-v ${cls}">${v}</span>`);};
+  if(u.fuel!==undefined){
+    row('ΔV TANKAGE','▮'.repeat(u.fuel)+'<span class="off">'+'▮'.repeat(5-u.fuel)+'</span>');
+    row('MAGAZINE',u.ammo); row('DAMAGE',u.dmg,u.warn?'warn':''); row('CUR INTENT',u.intent);
+  } else for(const [k,v] of u.rows) row(k,v);
+  uc.classList.add('show');
+  document.getElementById('cmdlink').textContent=u.link;
+  const cd=document.getElementById('commanddeck');
+  cd.classList.toggle('on',!u.hostile);
+  if(u.hostile) cancelQuote();
+  document.querySelectorAll('.crow').forEach(r=>
+    r.classList.toggle('sel',r.dataset.contact===id));}
+
+/* ── quote sheet ── */
+const QUOTES={
+ 'INTERCEPT':{dv:[1,2,2,3,4],
+   time:['T+00:14:30','T+00:09:12','T+00:07:44','T+00:05:20','T+00:03:05'],
+   exp:['LOW','LOW','MODERATE','HIGH','HIGH'],
+   vel:['0.4 KM/S','0.9 KM/S','1.3 KM/S','2.1 KM/S','2.8 KM/S'],
+   mode:['MAX ECONOMY','ECONOMICAL','BALANCED','AGGRESSIVE','MAX AGGRESSIVE'],
+   note:i=>i>=3?'⚠ HIGH THERMAL SIGNATURE // BURN VISIBLE SYSTEM-WIDE':''},
+ 'PLANE CHANGE':{dv:[3,3,4,4,5],
+   time:['T+00:22:00','T+00:18:40','T+00:15:10','T+00:11:30','T+00:08:00'],
+   exp:['LOW','LOW','MODERATE','HIGH','HIGH'],
+   vel:['—','—','—','—','—'],
+   mode:['MAX ECONOMY','ECONOMICAL','BALANCED','AGGRESSIVE','MAX AGGRESSIVE'],
+   note:i=>'ΔV-EXPENSIVE // PLANE IS ARMOR'},
+ 'HOLD ORBIT':{dv:[0,0,0,1,1],time:['—','—','—','—','—'],
+   exp:['NONE','NONE','NONE','LOW','LOW'],vel:['—','—','—','—','—'],
+   mode:['STATION-KEEP','STATION-KEEP','STATION-KEEP','TIGHT','TIGHT'],note:i=>''},
+ 'SILENT DRIFT':{dv:[0,0,0,0,0],time:['—','—','—','—','—'],
+   exp:['NONE','NONE','NONE','NONE','NONE'],vel:['—','—','—','—','—'],
+   mode:['SECURED','SECURED','SECURED','SECURED','SECURED'],note:i=>''},
+};
+const quoteEl=document.getElementById('quote');
+const slider=document.getElementById('q-slider');
+function showQuote(intent){
+  currentIntent=intent;
+  document.querySelectorAll('.ibtn').forEach(b=>
+    b.classList.toggle('sel',b.dataset.intent===intent));
+  if(intent==='RENDEZVOUS'||intent==='TRANSFER'){
+    quoteEl.classList.remove('show');
+    teletype('NAV','INTENT '+intent+' REQUIRES TARGET DESIGNATION // N/A THIS DEMO');
+    return;}
+  quoteEl.classList.add('show'); updateQuote();}
+function updateQuote(){
+  const q=QUOTES[currentIntent]; if(!q)return; const i=+slider.value;
+  document.getElementById('q-dv').innerHTML=
+    '▮'.repeat(q.dv[i])+'<span class="off">'+'▮'.repeat(5-q.dv[i])+'</span>';
+  document.getElementById('q-time').textContent=q.time[i];
+  const exp=document.getElementById('q-exp');
+  exp.textContent=q.exp[i]; exp.className='q-v'+(q.exp[i]==='HIGH'?' warn':'');
+  document.getElementById('q-vel').textContent=q.vel[i];
+  document.getElementById('q-mode').textContent=q.mode[i];
+  document.getElementById('q-note').textContent=q.note(i);}
+slider.addEventListener('input',()=>{updateQuote();blip(660,.02,.02);});
+document.querySelectorAll('.ibtn').forEach(b=>
+  b.addEventListener('click',()=>{blip(880,.04);showQuote(b.dataset.intent);}));
+function cancelQuote(){quoteEl.classList.remove('show');currentIntent=null;
+  document.querySelectorAll('.ibtn').forEach(b=>b.classList.remove('sel'));}
+document.getElementById('q-cancel').addEventListener('click',()=>{blip(440,.05);cancelQuote();});
+document.getElementById('q-confirm').addEventListener('click',()=>{
+  blip(660,.05); setTimeout(()=>blip(990,.06),80);
+  if(!selected||!currentIntent)return;
+  const u=UNITS[selected], i=+slider.value, q=QUOTES[currentIntent];
+  const dvTxt=q.dv[i]>0?` // DV COMMIT ${q.dv[i]} PIP`:'';
+  const tTxt=q.time[i]!=='—'?` // TOI ${q.time[i]}`:'';
+  teletype(u.name.split(' ')[0],`INTENT ACK // ${currentIntent}`+
+    (currentIntent==='INTERCEPT'?' TRK 1147':'')+dvTxt+tTxt);
+  if(currentIntent==='INTERCEPT'&&selected==='desron') drawIntercept();});
+function drawIntercept(){
+  if(interceptLine){scene.remove(interceptLine);interceptLine=null;}
+  const mid=desronPos.clone().add(ghostPos).multiplyScalar(.5)
+    .add(new THREE.Vector3(0,2.2,0));
+  const curve=new THREE.QuadraticBezierCurve3(desronPos,mid,ghostPos);
+  const g=new THREE.BufferGeometry().setFromPoints(curve.getPoints(64));
+  interceptLine=new THREE.Line(g,new THREE.LineBasicMaterial({color:COL.amber,transparent:true,opacity:1}));
+  scene.add(interceptLine);
+  teletype('NAV','SOLUTION PLOTTED // BURN IN T-00:41 // WINDOW STABLE','hq');}
+
+/* ── ROE switches ── */
+document.querySelectorAll('.sw').forEach(sw=>{
+  sw.addEventListener('click',()=>{
+    sw.classList.toggle('on'); blip(sw.classList.contains('on')?990:520,.045);
+    const on=sw.classList.contains('on');
+    sw.querySelector('.sw-state').textContent=on?sw.dataset.on:sw.dataset.off;
+    teletype('ROE',`UPDATE // ${sw.dataset.roe} ${on?sw.dataset.on:sw.dataset.off} // ALL SHIPS ACK`);});});
+
+/* ── camera bookmarks ── */
+let camGoal=null;
+function flyTo(pos,look){camGoal={pos:new THREE.Vector3(...pos),look:new THREE.Vector3(...look)};}
+const VIEWS={sys:[[0,34,46],[0,0,0]], home:[[6,7,11],[0,0,0]],
+  trk:[[ghostPos.x+9,ghostPos.y+6,ghostPos.z+9],[ghostPos.x,ghostPos.y,ghostPos.z]]};
+document.querySelectorAll('.bm').forEach(b=>b.addEventListener('click',()=>{
+  blip(760,.04); const v=VIEWS[b.dataset.view]; flyTo(v[0],v[1]);}));
+addEventListener('keydown',e=>{
+  const k={1:'sys',2:'home',3:'trk'}[e.key];
+  if(k){const v=VIEWS[k]; flyTo(v[0],v[1]);}});
+
+/* ── picking ── */
+const ray=new THREE.Raycaster(), mouse=new THREE.Vector2();
+let downXY=null;
+renderer.domElement.addEventListener('pointerdown',e=>downXY=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!downXY||Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>6)return;
+  const r=renderer.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObjects([desron,cgn,trkSpr,coldSpr]);
+  if(hits.length){blip(880,.04); selectUnit(hits[0].object.userData.id);}});
+document.querySelectorAll('.crow').forEach(r=>r.addEventListener('click',()=>{
+  blip(880,.04); selectUnit(r.dataset.contact);
+  if(r.dataset.contact==='trk1147'){const v=VIEWS.trk; flyTo(v[0],v[1]);}}));
+
+/* ── CRT toggle ── */
+document.getElementById('crt-toggle').addEventListener('click',function(){
+  document.body.classList.toggle('nocrt');
+  this.textContent=document.body.classList.contains('nocrt')?'CRT: OFF':'CRT: ON';
+  blip(700,.04);});
+
+/* ── minimap ── */
+const mm=document.getElementById('minimap').getContext('2d');
+function drawMinimap(){
+  const s=170,c=s/2,k=c/18.5;
+  mm.fillStyle='#070C14'; mm.fillRect(0,0,s,s);
+  mm.strokeStyle='#16283E'; mm.strokeRect(.5,.5,s-1,s-1);
+  const circ=(r,st,dash)=>{mm.strokeStyle=st;mm.setLineDash(dash||[]);
+    mm.beginPath();mm.arc(c,c,r*k,0,7);mm.stroke();mm.setLineDash([]);};
+  circ(2.6,'#2A4A60'); circ(4.5,'#2A4A60'); circ(9,'#223448',[3,3]);
+  mm.fillStyle='#8A7A5A';
+  for(let i=0;i<160;i++){const r=14+((i*7)%3),t=i*2.4;
+    mm.fillRect(c+r*k*Math.cos(t),c+r*k*Math.sin(t)*.98,1,1);}
+  const dot=(p,col,sz=3)=>{mm.fillStyle=col;
+    mm.fillRect(c+p.x*k-sz/2,c+p.z*k-sz/2,sz,sz);};
+  mm.fillStyle='#6FC3E0'; mm.beginPath(); mm.arc(c,c,2.5,0,7); mm.fill();
+  dot(desronPos,'#6FC3E0'); dot(cgnPos,'#6FC3E0');
+  dot(moonPos,'#5E7186'); dot(ghostPos,'#FF5A44',4); dot(coldPos,'#5E7186');
+  const ca=Math.atan2(camera.position.z,camera.position.x);
+  mm.strokeStyle='#FFB454'; mm.beginPath(); mm.moveTo(c,c);
+  mm.lineTo(c+Math.cos(ca-.12)*c,c+Math.sin(ca-.12)*c);
+  mm.moveTo(c,c); mm.lineTo(c+Math.cos(ca+.12)*c,c+Math.sin(ca+.12)*c);
+  mm.stroke();}
+
+/* ── main loop ── */
+const v3=new THREE.Vector3();
+function animate(){
+  requestAnimationFrame(animate);
+  if(camGoal){camera.position.lerp(camGoal.pos,.07);
+    controls.target.lerp(camGoal.look,.07);
+    if(camera.position.distanceTo(camGoal.pos)<.1)camGoal=null;}
+  controls.update();
+  // constant screen-size sprites
+  for(const s of [desron,cgn,trkSpr,coldSpr]){
+    const d=camera.position.distanceTo(s.position);
+    const w=2*d*Math.tan(camera.fov*Math.PI/360)*(34/renderer.domElement.clientHeight);
+    s.scale.setScalar(w/s.userData.baseScale*.9);}
+  // labels
+  for(const {d,el} of labels){
+    v3.copy(d.p).project(camera);
+    const x=(v3.x*.5+.5)*vp.clientWidth, y=(-v3.y*.5+.5)*vp.clientHeight;
+    el.style.transform=`translate(${x-50}px,${y}px)`;
+    el.style.display=(v3.z<1)?'block':'none';}
+  // intercept line settle flash
+  if(interceptLine&&interceptLine.material.opacity>.75)
+    interceptLine.material.opacity-=.002;
+  ell.rotation.y+=.0015;
+  renderer.render(scene,camera);
+  drawMinimap();}
+resize(); animate();
+</script>
+</body>
+</html>

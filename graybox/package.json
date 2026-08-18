@@ -1,0 +1,12 @@
+{
+  "name": "burnwatch-graybox",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Orbital Command graybox sim + battle replay viewer",
+  "scripts": {
+    "dev": "node server.js",
+    "test": "node test_physics.js",
+    "match": "node match.js --to 1800 --record battle_v0.0.1.json --export replay_data.js",
+    "replay": "node replay.js battle_v0.0.1.json"
+  }
+}

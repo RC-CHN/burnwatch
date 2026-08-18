@@ -1,0 +1,32 @@
+{
+ "version": "0.0.2",
+ "scenario": "terra-defense",
+ "seed": 7,
+ "orders": [
+  {
+   "t": 0,
+   "type": "SNAPSHOT"
+  }
+ ],
+ "duration": 467,
+ "result": "BLU",
+ "phases": [
+  {
+   "t": 0,
+   "phase": "DEPLOY"
+  },
+  {
+   "t": 5.5,
+   "phase": "CONTACT"
+  },
+  {
+   "t": 223,
+   "phase": "ENGAGED"
+  },
+  {
+   "t": 467,
+   "phase": "RESOLVED"
+  }
+ ],
+ "finalHash": "6be3400e9710eba6"
+}
